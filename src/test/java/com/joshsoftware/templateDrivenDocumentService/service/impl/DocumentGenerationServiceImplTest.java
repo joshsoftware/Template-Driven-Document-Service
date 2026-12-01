@@ -169,6 +169,27 @@ class DocumentGenerationServiceImplTest {
         DocumentJob job = onlyJob();
         assertThat(job.getStatus()).isEqualTo(JobStatus.FAILED);
         assertThat(job.getErrorCode()).isEqualTo("STORAGE_ERROR");
+        assertThat(job.getStoragePath()).isNull();
+        assertThat(savedAudits).singleElement()
+                .extracting(AuditLog::getOutcome).isEqualTo(AuditOutcome.FAILURE);
+    }
+
+    // The PDF is in storage but READY never committed: FAILED keeps its key so cleanup can find it
+    @Test
+    void readyFailureAfterStoreKeepsTheStoragePath() {
+        IllegalStateException dbDown = new IllegalStateException("db down");
+        when(jobs.getReferenceById(any(UUID.class)))
+                .thenThrow(dbDown)
+                .thenAnswer(inv -> savedJobs.get(inv.<UUID>getArgument(0)));
+
+        assertThatThrownBy(() -> service.generate(request("samples/payload-complete.json"), REQUEST_ID))
+                .isSameAs(dbDown);
+
+        DocumentJob job = onlyJob();
+        assertThat(job.getStatus()).isEqualTo(JobStatus.FAILED);
+        assertThat(job.getStoragePath()).isEqualTo("statement/v1/" + job.getId() + ".pdf");
+        assertThat(job.getExpiresAt()).isNull();
+        verify(storage).store(eq(job.getStoragePath()), any(byte[].class));
         assertThat(savedAudits).singleElement()
                 .extracting(AuditLog::getOutcome).isEqualTo(AuditOutcome.FAILURE);
     }

@@ -40,9 +40,10 @@ public class DocumentJobStateServiceImpl implements DocumentJobStateService {
     @Override
     @Transactional
     @Audit(action = AuditAction.GENERATE, outcome = Audit.Outcome.FAILURE, jobId = "#jobId", channel = "#channel")
-    public void markFailed(UUID jobId, String channel, ErrorCode errorCode) {
+    public void markFailed(UUID jobId, String channel, String storagePath, ErrorCode errorCode) {
         DocumentJob job = documentJobRepository.getReferenceById(jobId);
         job.setStatus(JobStatus.FAILED);
+        job.setStoragePath(storagePath);
         job.setErrorCode(errorCode.name());
         job.setCompletedAt(now());
     }

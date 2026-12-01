@@ -50,10 +50,11 @@ class DocumentJobStateServiceImplTest {
 
     @Test
     void markFailedSetsStatusErrorCodeAndCompletionTime() {
-        service.markFailed(JOB_ID, "MOBILE", ErrorCode.RENDER_ERROR);
+        service.markFailed(JOB_ID, "MOBILE", null, ErrorCode.RENDER_ERROR);
 
         assertThat(job.getStatus()).isEqualTo(JobStatus.FAILED);
         assertThat(job.getErrorCode()).isEqualTo("RENDER_ERROR");
+        assertThat(job.getStoragePath()).isNull();
         assertThat(job.getCompletedAt()).isEqualTo(LocalDateTime.of(2024, 6, 1, 4, 30));
         assertThat(job.getExpiresAt()).isNull();
     }
@@ -63,7 +64,7 @@ class DocumentJobStateServiceImplTest {
         Audit ready = DocumentJobStateServiceImpl.class
                 .getMethod("markReady", UUID.class, String.class, String.class).getAnnotation(Audit.class);
         Audit failed = DocumentJobStateServiceImpl.class
-                .getMethod("markFailed", UUID.class, String.class, ErrorCode.class).getAnnotation(Audit.class);
+                .getMethod("markFailed", UUID.class, String.class, String.class, ErrorCode.class).getAnnotation(Audit.class);
 
         assertThat(ready.action()).isEqualTo(AuditAction.GENERATE);
         assertThat(ready.outcome()).isEqualTo(Audit.Outcome.SUCCESS);

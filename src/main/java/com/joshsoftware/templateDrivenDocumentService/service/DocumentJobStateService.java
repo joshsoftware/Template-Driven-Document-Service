@@ -10,6 +10,6 @@ public interface DocumentJobStateService {
     // Job READY with the stored PDF's key and expires_at; audit GENERATE SUCCESS
     void markReady(UUID jobId, String channel, String storagePath);
 
-    // Job FAILED with the error code; audit GENERATE FAILURE
-    void markFailed(UUID jobId, String channel, ErrorCode errorCode);
+    // Job FAILED with the error code and the stored PDF's key (null if none); audit GENERATE FAILURE
+    void markFailed(UUID jobId, String channel, String storagePath, ErrorCode errorCode);
 }
