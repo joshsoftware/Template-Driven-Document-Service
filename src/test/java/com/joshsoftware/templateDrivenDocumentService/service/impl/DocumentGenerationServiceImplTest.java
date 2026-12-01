@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
 import com.joshsoftware.templateDrivenDocumentService.audit.AuditAspect;
+import com.joshsoftware.templateDrivenDocumentService.constants.DocumentConstants;
 import com.joshsoftware.templateDrivenDocumentService.constants.MdcConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.GenerateDocumentRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.GenerateDocumentResponseDTO;
@@ -124,6 +125,7 @@ class DocumentGenerationServiceImplTest {
         // DB timestamps are UTC even though the engine clock is in IST
         assertThat(job.getCreatedAt()).isEqualTo(LocalDateTime.of(2024, 6, 1, 4, 30));
         assertThat(job.getCompletedAt()).isNotNull();
+        assertThat(job.getExpiresAt()).isEqualTo(job.getCompletedAt().plus(DocumentConstants.DOWNLOAD_WINDOW));
         assertThat(MDC.get(MdcConstants.JOB_ID)).isEqualTo(response.getJobId().toString());
 
         assertThat(savedAudits).singleElement().satisfies(audit -> {
@@ -148,6 +150,7 @@ class DocumentGenerationServiceImplTest {
         assertThat(job.getErrorCode()).isEqualTo("DATA_CONTRACT_VIOLATION");
         assertThat(job.getStoragePath()).isNull();
         assertThat(job.getCompletedAt()).isNotNull();
+        assertThat(job.getExpiresAt()).isNull();
         assertThat(savedAudits).singleElement()
                 .extracting(AuditLog::getOutcome).isEqualTo(AuditOutcome.FAILURE);
         verifyNoInteractions(storage);

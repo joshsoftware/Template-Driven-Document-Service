@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
 import com.joshsoftware.templateDrivenDocumentService.annotation.Audit;
+import com.joshsoftware.templateDrivenDocumentService.constants.DocumentConstants;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import com.joshsoftware.templateDrivenDocumentService.enums.AuditAction;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
@@ -29,9 +30,11 @@ public class DocumentJobStateServiceImpl implements DocumentJobStateService {
     @Audit(action = AuditAction.GENERATE, outcome = Audit.Outcome.SUCCESS, jobId = "#jobId", channel = "#channel")
     public void markReady(UUID jobId, String channel, String storagePath) {
         DocumentJob job = documentJobRepository.getReferenceById(jobId);
+        LocalDateTime completedAt = now();
         job.setStatus(JobStatus.READY);
         job.setStoragePath(storagePath);
-        job.setCompletedAt(now());
+        job.setCompletedAt(completedAt);
+        job.setExpiresAt(completedAt.plus(DocumentConstants.DOWNLOAD_WINDOW));
     }
 
     @Override

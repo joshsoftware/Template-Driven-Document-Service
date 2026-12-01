@@ -36,7 +36,7 @@ import java.util.UUID;
 //   2. job row PROCESSING           - committed on its own, so the FAILED update below is never rolled back with it
 //   3. map -> validate -> XHTML -> PDF
 //   4. store the PDF
-//   5. job READY + audit SUCCESS    - one transaction (DocumentJobStateService)
+//   5. job READY + expires_at + audit SUCCESS - one transaction (DocumentJobStateService)
 //   on any failure after 2: job FAILED + error code, audit FAILURE, then rethrow for GlobalExceptionHandler.
 // The payload and the model hold customer data: they are never logged.
 @Slf4j

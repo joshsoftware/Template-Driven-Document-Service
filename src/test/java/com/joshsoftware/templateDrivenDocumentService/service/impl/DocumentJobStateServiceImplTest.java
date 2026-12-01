@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
 import com.joshsoftware.templateDrivenDocumentService.annotation.Audit;
+import com.joshsoftware.templateDrivenDocumentService.constants.DocumentConstants;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import com.joshsoftware.templateDrivenDocumentService.enums.AuditAction;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
@@ -44,6 +45,7 @@ class DocumentJobStateServiceImplTest {
         assertThat(job.getStoragePath()).isEqualTo("statement/v1/x.pdf");
         // UTC, whatever the clock's zone
         assertThat(job.getCompletedAt()).isEqualTo(LocalDateTime.of(2024, 6, 1, 4, 30));
+        assertThat(job.getExpiresAt()).isEqualTo(job.getCompletedAt().plus(DocumentConstants.DOWNLOAD_WINDOW));
     }
 
     @Test
@@ -53,6 +55,7 @@ class DocumentJobStateServiceImplTest {
         assertThat(job.getStatus()).isEqualTo(JobStatus.FAILED);
         assertThat(job.getErrorCode()).isEqualTo("RENDER_ERROR");
         assertThat(job.getCompletedAt()).isEqualTo(LocalDateTime.of(2024, 6, 1, 4, 30));
+        assertThat(job.getExpiresAt()).isNull();
     }
 
     @Test
