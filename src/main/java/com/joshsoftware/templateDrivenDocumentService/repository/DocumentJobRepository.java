@@ -3,9 +3,11 @@ package com.joshsoftware.templateDrivenDocumentService.repository;
 import com.joshsoftware.templateDrivenDocumentService.dto.JobDownloadView;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +22,23 @@ public interface DocumentJobRepository extends JpaRepository<DocumentJob, UUID> 
             where j.id = :jobId
             """)
     Optional<JobDownloadView> findDownloadView(@Param("jobId") UUID jobId);
+
+    // Marks up to :limit READY jobs past expires_at (or without one) EXPIRED, each with one EXPIRE SUCCESS audit row,
+    // in one statement; returns the number marked. Native: JPQL has no data-modifying CTE or SKIP LOCKED.
+    // SKIP LOCKED lets several instances run it at once without waiting on or double-marking the same job.
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            WITH expired AS (
+                UPDATE document_jobs SET status = 'EXPIRED'
+                WHERE id IN (
+                    SELECT id FROM document_jobs
+                    WHERE status = 'READY' AND (expires_at IS NULL OR expires_at <= :now)
+                    ORDER BY expires_at NULLS FIRST
+                    LIMIT :limit
+                    FOR UPDATE SKIP LOCKED)
+                RETURNING id)
+            INSERT INTO audit_logs (document_job_id, action, outcome, channel, created_at)
+            SELECT id, CAST('EXPIRE' AS audit_action), CAST('SUCCESS' AS audit_outcome), NULL, :now FROM expired
+            """)
+    int markExpired(@Param("now") LocalDateTime now, @Param("limit") int limit);
 }
