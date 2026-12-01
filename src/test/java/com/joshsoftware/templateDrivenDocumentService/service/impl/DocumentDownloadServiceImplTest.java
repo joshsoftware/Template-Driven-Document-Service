@@ -62,7 +62,7 @@ class DocumentDownloadServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = audited(new DocumentDownloadServiceImpl(jobs, storage));
+        service = audited(new DocumentDownloadServiceImpl(jobs, storage, CLOCK));
         when(jobs.getReferenceById(JOB_ID)).thenReturn(jobRef);
     }
 
@@ -114,6 +114,19 @@ class DocumentDownloadServiceImplTest {
     @Test
     void readyJobWithoutAStoragePathIsExpired() {
         when(jobs.findDownloadView(JOB_ID)).thenReturn(Optional.of(view(JobStatus.READY, null)));
+
+        assertThatThrownBy(() -> service.open(JOB_ID.toString()))
+                .isInstanceOf(DocumentUnavailableException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.DOCUMENT_EXPIRED);
+        verifyNoInteractions(storage, audit);
+    }
+
+    // Past, exactly now, or missing (a job from before the window existed)
+    @ParameterizedTest
+    @CsvSource(value = {"-1", "0", "NULL"}, nullValues = "NULL")
+    void readyJobOutsideItsWindowIsExpired(Long minutesFromNow) {
+        LocalDateTime expiresAt = minutesFromNow == null ? null : NOW_UTC.plusMinutes(minutesFromNow);
+        when(jobs.findDownloadView(JOB_ID)).thenReturn(Optional.of(view(JobStatus.READY, PATH, expiresAt)));
 
         assertThatThrownBy(() -> service.open(JOB_ID.toString()))
                 .isInstanceOf(DocumentUnavailableException.class)
@@ -195,8 +208,13 @@ class DocumentDownloadServiceImplTest {
                 .doesNotThrowAnyException();
     }
 
+    // Inside its download window unless a test says otherwise
     private static JobDownloadView view(JobStatus status, String path) {
-        return new JobDownloadView(JOB_ID, status, path, "MOBILE", "interestcertificate");
+        return view(status, path, NOW_UTC.plusHours(1));
+    }
+
+    private static JobDownloadView view(JobStatus status, String path, LocalDateTime expiresAt) {
+        return new JobDownloadView(JOB_ID, status, path, "MOBILE", "interestcertificate", expiresAt);
     }
 
     private static DocumentDownload download(TrackingStream in) {

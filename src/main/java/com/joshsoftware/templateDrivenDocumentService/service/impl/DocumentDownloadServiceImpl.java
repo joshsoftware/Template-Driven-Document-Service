@@ -20,9 +20,12 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
-// Serves READY PDFs from storage. Refused calls (404/409/410) are logged, not audited; every stream attempt is audited.
+// Serves READY PDFs from storage until expires_at. Refused calls (404/409/410) are logged, not audited; every stream attempt is audited.
 // Logs show job id, status and sizes only: never the storage path at INFO or any PDF content.
 @Slf4j
 @Service
@@ -34,6 +37,7 @@ public class DocumentDownloadServiceImpl implements DocumentDownloadService {
 
     private final DocumentJobRepository documentJobRepository;
     private final DocumentStorageService storageService;
+    private final Clock clock;
 
     @Override
     public DocumentDownload open(String jobId) {
@@ -89,8 +93,8 @@ public class DocumentDownloadServiceImpl implements DocumentDownloadService {
         }
     }
 
-    // Only READY with a stored PDF is served; everything else fails closed
-    private static void checkDownloadable(JobDownloadView job) {
+    // Only READY with a stored PDF inside its download window is served; everything else fails closed
+    private void checkDownloadable(JobDownloadView job) {
         ErrorCode refusal = switch (job.status()) {
             case PROCESSING -> ErrorCode.DOCUMENT_NOT_READY;
             case FAILED -> ErrorCode.DOCUMENT_FAILED;
@@ -101,8 +105,19 @@ public class DocumentDownloadServiceImpl implements DocumentDownloadService {
             log.error("[DocumentDownloadServiceImpl#checkDownloadable] READY job has no storage path jobId={}", job.jobId());
             refusal = ErrorCode.DOCUMENT_EXPIRED;
         }
+        // No expires_at (a job from before the window existed) counts as expired
+        if (refusal == null && (job.expiresAt() == null || !job.expiresAt().isAfter(now()))) {
+            log.info("[DocumentDownloadServiceImpl#checkDownloadable] download window passed jobId={} expiresAt={}",
+                    job.jobId(), job.expiresAt());
+            refusal = ErrorCode.DOCUMENT_EXPIRED;
+        }
         if (refusal != null) {
             throw new DocumentUnavailableException(refusal, job.jobId(), job.status());
         }
+    }
+
+    // Timestamp columns are TIMESTAMPTZ written as UTC (hibernate.jdbc.time_zone)
+    private LocalDateTime now() {
+        return LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
     }
 }

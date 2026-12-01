@@ -12,10 +12,10 @@ import java.util.UUID;
 // One row per generate request, keyed by jobId
 public interface DocumentJobRepository extends JpaRepository<DocumentJob, UUID> {
 
-    // Download lookup: job status, storage path, channel and template id in one query (no template HTML)
+    // Download lookup: job status, storage path, channel, template id and expiry in one query (no template HTML)
     @Query("""
             select new com.joshsoftware.templateDrivenDocumentService.dto.JobDownloadView(
-                j.id, j.status, j.storagePath, j.channel, t.templateId)
+                j.id, j.status, j.storagePath, j.channel, t.templateId, j.expiresAt)
             from DocumentJob j join j.template t
             where j.id = :jobId
             """)
