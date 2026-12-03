@@ -10,6 +10,6 @@ public enum AuditAction {
     // Document was downloaded.
     DOWNLOAD,
 
-    // Document was removed after the retention period.
+    // Download window passed and the job was marked EXPIRED.
     EXPIRE
 }
