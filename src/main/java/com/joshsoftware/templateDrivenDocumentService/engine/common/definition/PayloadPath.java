@@ -5,6 +5,7 @@ import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,6 +42,11 @@ public record PayloadPath(List<Segment> segments) {
 
     // Missing key, out-of-range index or a wrong-shaped node all give JSON null
     public JsonNode read(JsonNode root) {
+        return find(root).orElseGet(JsonNodeFactory.instance::nullNode);
+    }
+
+    // Like read, but tells a missing path (empty) from one that holds JSON null
+    public Optional<JsonNode> find(JsonNode root) {
         JsonNode node = root;
         for (Segment segment : segments) {
             node = node != null && node.isObject() ? node.get(segment.name()) : null;
@@ -48,7 +54,20 @@ public record PayloadPath(List<Segment> segments) {
                 node = node == null ? null : at(node, index);
             }
         }
-        return node == null ? JsonNodeFactory.instance.nullNode() : node;
+        return Optional.ofNullable(node);
+    }
+
+    // Back to the mapping.json form, e.g. "A.B[1][0].C"
+    public String text() {
+        StringBuilder out = new StringBuilder();
+        for (Segment segment : segments) {
+            if (!out.isEmpty()) {
+                out.append('.');
+            }
+            out.append(segment.name());
+            segment.indexes().forEach(index -> out.append('[').append(index).append(']'));
+        }
+        return out.toString();
     }
 
     // A single object counts as a one-item list, so [0] reads it

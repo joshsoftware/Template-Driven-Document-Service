@@ -1,6 +1,8 @@
 package com.joshsoftware.templateDrivenDocumentService.config;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.MappingPreviewer;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.check.TemplateChecker;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.ContractValidator;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DefaultContractValidator;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.definition.DocumentDefinitionRegistry;
@@ -62,5 +64,16 @@ public class EngineConfig {
     @Bean
     public PdfRenderer pdfRenderer() {
         return new OpenHtmlPdfRenderer();
+    }
+
+    // Template builder (engine/config): checks and mapping preview, no DB access
+    @Bean
+    public TemplateChecker templateChecker(DocumentDefinitionParser parser, Clock clock) {
+        return new TemplateChecker(parser, clock);
+    }
+
+    @Bean
+    public MappingPreviewer mappingPreviewer(DocumentDefinitionParser parser, TemplateChecker checker, Clock clock) {
+        return new MappingPreviewer(parser, checker, clock);
     }
 }
