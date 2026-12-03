@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.enums;
 
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.InvalidDefinitionException;
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
 import com.joshsoftware.templateDrivenDocumentService.exception.DocumentUnavailableException;
 import com.joshsoftware.templateDrivenDocumentService.exception.JobNotFoundException;
 import org.junit.jupiter.api.Test;

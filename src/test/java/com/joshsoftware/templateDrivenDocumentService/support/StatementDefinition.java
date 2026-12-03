@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.support;
 
-import com.joshsoftware.templateDrivenDocumentService.engine.definition.DocumentDefinition;
-import com.joshsoftware.templateDrivenDocumentService.engine.definition.DocumentDefinitionParser;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinition;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.UUID;
