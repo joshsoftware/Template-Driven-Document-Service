@@ -1,9 +1,9 @@
 package com.joshsoftware.templateDrivenDocumentService.enums;
 
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.DataContractViolationException;
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.InvalidDefinitionException;
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.MappingException;
-import com.joshsoftware.templateDrivenDocumentService.engine.exception.RenderException;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
+import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.exception.AppException;
 import org.springframework.http.HttpStatus;
 
