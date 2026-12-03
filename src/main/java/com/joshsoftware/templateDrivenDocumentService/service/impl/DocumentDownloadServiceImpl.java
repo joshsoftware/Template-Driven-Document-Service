@@ -1,5 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
+import com.joshsoftware.templateDrivenDocumentService.constants.MdcConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.DocumentDownload;
 import com.joshsoftware.templateDrivenDocumentService.dto.JobDownloadView;
 import com.joshsoftware.templateDrivenDocumentService.dto.StoredDocument;
@@ -15,6 +16,7 @@ import com.joshsoftware.templateDrivenDocumentService.service.DocumentDownloadSe
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -47,6 +49,8 @@ public class DocumentDownloadServiceImpl implements DocumentDownloadService {
         UUID id = parse(jobId);
         JobDownloadView job = documentJobRepository.findDownloadView(id)
                 .orElseThrow(() -> new JobNotFoundException(jobId));
+        // Only once the job exists: an unknown id must not reach the log prefix or the 404 body
+        MDC.put(MdcConstants.JOB_ID, id.toString());
         checkDownloadable(job);
         StoredDocument document = storageService.open(job.storagePath());
         log.info("[DocumentDownloadServiceImpl#open] opened jobId={} bytes={}", id, document.contentLength());

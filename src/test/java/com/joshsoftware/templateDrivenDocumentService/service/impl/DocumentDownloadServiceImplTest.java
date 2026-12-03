@@ -1,5 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
+import com.joshsoftware.templateDrivenDocumentService.constants.MdcConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.DocumentDownload;
 import com.joshsoftware.templateDrivenDocumentService.dto.JobDownloadView;
 import com.joshsoftware.templateDrivenDocumentService.dto.StoredDocument;
@@ -13,10 +14,12 @@ import com.joshsoftware.templateDrivenDocumentService.exception.JobNotFoundExcep
 import com.joshsoftware.templateDrivenDocumentService.repository.DocumentJobRepository;
 import com.joshsoftware.templateDrivenDocumentService.service.AuditLogService;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentStorageService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.slf4j.MDC;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -63,6 +66,12 @@ class DocumentDownloadServiceImplTest {
         when(jobs.getReferenceById(JOB_ID)).thenReturn(jobRef);
     }
 
+    // open() puts the job id in MDC; the request filter clears it in the app
+    @AfterEach
+    void clearMdc() {
+        MDC.clear();
+    }
+
     @Test
     void malformedIdIsNotFound() {
         assertThatThrownBy(() -> service.open("not-a-uuid"))
@@ -77,6 +86,8 @@ class DocumentDownloadServiceImplTest {
         assertThatThrownBy(() -> service.open(JOB_ID.toString()))
                 .isInstanceOf(JobNotFoundException.class);
         verifyNoInteractions(storage, audit);
+        // An id that is not a job never reaches the log prefix or the 404 body
+        assertThat(MDC.get(MdcConstants.JOB_ID)).isNull();
     }
 
     @ParameterizedTest
@@ -88,6 +99,8 @@ class DocumentDownloadServiceImplTest {
                 .isInstanceOf(DocumentUnavailableException.class)
                 .extracting("errorCode").isEqualTo(expected);
         verifyNoInteractions(storage, audit);
+        // The job exists, so the refusal's log line carries its id
+        assertThat(MDC.get(MdcConstants.JOB_ID)).isEqualTo(JOB_ID.toString());
     }
 
     @Test
@@ -112,6 +125,7 @@ class DocumentDownloadServiceImplTest {
         assertThat(download.fileName()).isEqualTo("interestcertificate.pdf");
         assertThat(download.channel()).isEqualTo("MOBILE");
         assertThat(download.document()).isSameAs(stored);
+        assertThat(MDC.get(MdcConstants.JOB_ID)).isEqualTo(JOB_ID.toString());
         verifyNoInteractions(audit);
     }
 
