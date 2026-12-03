@@ -10,6 +10,13 @@ spring:
     deserialization:
       # Read JSON decimals as BigDecimal, not Double, so amounts keep their exact value and scale.
       use-big-decimal-for-floats: true
+      # Reject request fields the DTO does not declare (Spring Boot ignores them by default).
+      # payload is a JsonNode, so fields inside it are still free and are checked by the data contract.
+      fail-on-unknown-properties: true
+    read:
+      # Reject JSON with a repeated key (e.g. "channel" twice) instead of silently keeping the last value.
+      # Applies at every level, payload included. The request then gives 400 INVALID_REQUEST.
+      strict-duplicate-detection: true
   jpa:
     properties:
       hibernate:
