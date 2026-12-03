@@ -1,5 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.controller;
 
+import com.joshsoftware.templateDrivenDocumentService.constants.MdcConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.DocumentDownload;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentDownloadService;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,8 @@ public class DocumentDownloadController {
     public ResponseEntity<StreamingResponseBody> download(@PathVariable String jobId) {
         long start = System.currentTimeMillis();
         DocumentDownload download = documentDownloadService.open(jobId);
-        log.info("[DocumentDownloadController#download] start jobId={}", download.jobId());
+        String requestId = MDC.get(MdcConstants.REQUEST_ID);
+        log.info("[DocumentDownloadController#download] start jobId={} requestId={}", download.jobId(), requestId);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
@@ -58,8 +60,8 @@ public class DocumentDownloadController {
             }
             try {
                 documentDownloadService.stream(download, out);
-                log.info("[DocumentDownloadController#download] end jobId={} durationMs={}",
-                        download.jobId(), System.currentTimeMillis() - start);
+                log.info("[DocumentDownloadController#download] end jobId={} requestId={} durationMs={}",
+                        download.jobId(), requestId, System.currentTimeMillis() - start);
             } catch (IOException e) {
                 // Client went away mid-stream; already logged and audited, and there is no one to answer
             } finally {
