@@ -7,6 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -26,16 +27,25 @@ public final class DocumentDefinitionParser {
 
     public DocumentDefinition parse(UUID templateVersionId, String templateId, int version,
                                     String templateHtml, String contractJson, String mappingJson) {
+        MappingDefinition mapping = parseMapping(mappingJson);
+        return new DocumentDefinition(templateVersionId, templateId, version, templateHtml,
+                parseContract(contractJson), mapping.dateFormats(), mapping.rules());
+    }
+
+    // mapping.json alone, with no contract: the same checks the generate path runs on it
+    public MappingDefinition parseMapping(String mappingJson) {
         JsonNode mapping = readObject(mappingJson, "mapping");
         checkKeys(mapping, MAPPING_KEYS, "mapping");
         JsonNode transform = mapping.get("transform");
         if (transform == null) {
             throw new InvalidDefinitionException("mapping: transform is required");
         }
-        return new DocumentDefinition(templateVersionId, templateId, version, templateHtml,
-                ContractReader.read(readObject(contractJson, "contract")),
-                dateFormats(mapping.get("dateFormats")),
-                transform);
+        return new MappingDefinition(dateFormats(mapping.get("dateFormats")), MappingReader.read(transform));
+    }
+
+    // contract.json alone: field types and nesting; whether its dates have patterns needs the mapping too
+    public Map<String, ContractField> parseContract(String contractJson) {
+        return ContractReader.read(readObject(contractJson, "contract"));
     }
 
     // Bad JSON is a config bug: report it as one, naming the file
