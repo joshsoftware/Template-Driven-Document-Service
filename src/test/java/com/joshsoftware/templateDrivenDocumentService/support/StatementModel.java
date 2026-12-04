@@ -1,8 +1,8 @@
 package com.joshsoftware.templateDrivenDocumentService.support;
 
-import com.joshsoftware.templateDrivenDocumentService.engine.contract.DefaultContractValidator;
-import com.joshsoftware.templateDrivenDocumentService.engine.definition.DateFormats;
-import com.joshsoftware.templateDrivenDocumentService.engine.definition.DocumentDefinition;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DateFormats;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinition;
+import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DefaultContractValidator;
 
 import java.util.Map;
 
