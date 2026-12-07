@@ -6,7 +6,7 @@ import java.time.Duration;
 public interface DocumentConstants {
 
     // How long a READY PDF can be downloaded;
-    Duration DOWNLOAD_WINDOW = Duration.ofHours(24);
+    Duration DOWNLOAD_WINDOW = Duration.ofHours(1);
 
     // How often READY jobs past expires_at are marked EXPIRED
     long EXPIRY_SWEEP_INTERVAL_MS = 60_000L;
