@@ -84,6 +84,9 @@ class DocumentDefinitionParserTest {
         assertThatThrownBy(() -> PARSER.parseContract("[]"))
                 .isInstanceOf(InvalidDefinitionException.class)
                 .hasMessage("contract: must be a JSON object");
+        assertThatThrownBy(() -> PARSER.parseContract(json("{'fields':{}}")))
+                .isInstanceOf(InvalidDefinitionException.class)
+                .hasMessage("contract: needs fields");
     }
 
     // Every broken file is a config error naming the file and field, never a raw Jackson or null error
