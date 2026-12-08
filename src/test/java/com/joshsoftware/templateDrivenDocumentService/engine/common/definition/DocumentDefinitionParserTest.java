@@ -56,6 +56,39 @@ class DocumentDefinitionParserTest {
         assertThat(def.dateFormats()).isEqualTo(DateFormats.NONE);
     }
 
+    // The builder compiles a mapping before any contract exists
+    @Test
+    void parsesMappingWithoutContract() {
+        MappingDefinition mapping = PARSER.parseMapping(Fixtures.text("mapping.json"));
+
+        assertThat(mapping.rules()).isEqualTo(MappingReader.read(Fixtures.json("mapping.json").get("transform")));
+        assertThat(mapping.dateFormats().datePattern()).isEqualTo("yyyyMMdd");
+    }
+
+    @Test
+    void parseMappingRunsTheSameChecksAsParse() {
+        assertThatThrownBy(() -> PARSER.parseMapping(json("{'transform':{'d':'system.today()'}}")))
+                .isInstanceOf(InvalidDefinitionException.class)
+                .hasMessageContaining("dateFormats.date");
+        assertThatThrownBy(() -> PARSER.parseMapping(json("{'dateFormats':{}}")))
+                .isInstanceOf(InvalidDefinitionException.class)
+                .hasMessage("mapping: transform is required");
+    }
+
+    @Test
+    void parsesContractWithoutMapping() {
+        Map<String, ContractField> contract = PARSER.parseContract(Fixtures.text("contract.json"));
+
+        assertThat(contract).isEqualTo(PARSER.parse(UUID.randomUUID(), "statement", 1, "<html/>",
+                Fixtures.text("contract.json"), Fixtures.text("mapping.json")).contract());
+        assertThatThrownBy(() -> PARSER.parseContract("[]"))
+                .isInstanceOf(InvalidDefinitionException.class)
+                .hasMessage("contract: must be a JSON object");
+        assertThatThrownBy(() -> PARSER.parseContract(json("{'fields':{}}")))
+                .isInstanceOf(InvalidDefinitionException.class)
+                .hasMessage("contract: needs fields");
+    }
+
     // Every broken file is a config error naming the file and field, never a raw Jackson or null error
     @ParameterizedTest(name = "{0}")
     @MethodSource("brokenConfigs")

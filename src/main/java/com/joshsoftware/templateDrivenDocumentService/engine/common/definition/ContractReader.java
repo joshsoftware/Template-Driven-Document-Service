@@ -28,6 +28,10 @@ final class ContractReader {
         if (fields == null || !fields.isObject()) {
             throw new InvalidDefinitionException("contract: fields must be an object");
         }
+        // Checked here, not only in DocumentDefinition, so parseContract rejects what parse rejects
+        if (fields.isEmpty()) {
+            throw new InvalidDefinitionException("contract: needs fields");
+        }
         return readFields(fields, "");
     }
 
