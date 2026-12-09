@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.enums.AuditAction;
+import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentCleanupScheduler;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +18,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class AuditActionSchemaTest {
 
-    // Replaced so the schedule never runs the sweep alongside a test
+    // Replaced so the schedules never run a sweep alongside a test
     @MockitoBean
-    private DocumentExpiryScheduler scheduler;
+    private DocumentExpiryScheduler expiryScheduler;
+    @MockitoBean
+    private DocumentCleanupScheduler cleanupScheduler;
 
     @Autowired
     private JdbcTemplate jdbc;

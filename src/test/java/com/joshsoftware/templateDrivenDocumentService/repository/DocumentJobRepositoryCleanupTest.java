@@ -5,6 +5,7 @@ import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import com.joshsoftware.templateDrivenDocumentService.entity.Template;
 import com.joshsoftware.templateDrivenDocumentService.enums.JobStatus;
 import com.joshsoftware.templateDrivenDocumentService.enums.TemplateStatus;
+import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentCleanupScheduler;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentJobStateService;
 import jakarta.persistence.EntityManager;
@@ -33,9 +34,11 @@ class DocumentJobRepositoryCleanupTest {
 
     private static final int NO_LIMIT = 1_000;
 
-    // Replaced so the schedule never runs the sweep alongside a test
+    // Replaced so the schedules never run a sweep alongside a test
     @MockitoBean
-    private DocumentExpiryScheduler scheduler;
+    private DocumentExpiryScheduler expiryScheduler;
+    @MockitoBean
+    private DocumentCleanupScheduler cleanupScheduler;
 
     @Autowired
     private DocumentJobRepository jobs;
