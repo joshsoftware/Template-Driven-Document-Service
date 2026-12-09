@@ -12,4 +12,8 @@ public interface DocumentStorageService {
     // Opens the PDF stored under the key for streaming; the caller must close it.
     // DocumentMissingException (410) if there is no object, StorageException (503) if S3 fails.
     StoredDocument open(String key);
+
+    // Deletes the PDF stored under the key; a key that is already gone counts as deleted.
+    // Throws StorageException if S3 fails.
+    void delete(String key);
 }

@@ -13,6 +13,7 @@ import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
@@ -92,5 +93,32 @@ public class S3DocumentStorageServiceImpl implements DocumentStorageService {
         long contentLength = length == null ? -1 : length;
         log.debug("[S3DocumentStorageServiceImpl#open] opened key={} bytes={}", key, contentLength);
         return new StoredDocument(body, contentLength);
+    }
+
+    // S3 and MinIO answer a delete of a missing key with 204, so a repeated delete just succeeds
+    @Override
+    public void delete(String key) {
+        DeleteObjectRequest request = DeleteObjectRequest.builder()
+                .bucket(properties.bucket())
+                .key(key)
+                .build();
+        try {
+            s3Client.deleteObject(request);
+        } catch (NoSuchKeyException e) {
+            // Already gone: same outcome as a delete
+            log.debug("[S3DocumentStorageServiceImpl#delete] already gone key={}", key);
+            return;
+        } catch (S3Exception e) {
+            // Not every 404 is a missing key: NoSuchBucket must fail, not count as deleted
+            String errorCode = e.awsErrorDetails() != null ? e.awsErrorDetails().errorCode() : null;
+            log.error("[S3DocumentStorageServiceImpl#delete] delete rejected bucket={} key={} status={} s3ErrorCode={}",
+                    properties.bucket(), key, e.statusCode(), errorCode);
+            throw new StorageException("Could not delete PDF from S3", e);
+        } catch (SdkException e) {
+            log.error("[S3DocumentStorageServiceImpl#delete] delete failed bucket={} key={} type={}",
+                    properties.bucket(), key, e.getClass().getName());
+            throw new StorageException("Could not delete PDF from S3", e);
+        }
+        log.debug("[S3DocumentStorageServiceImpl#delete] deleted key={}", key);
     }
 }
