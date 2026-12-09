@@ -48,6 +48,14 @@ public class DocumentJobStateServiceImpl implements DocumentJobStateService {
         job.setCompletedAt(now());
     }
 
+    // condition: no second CLEANUP row when another instance already cleared the path
+    @Override
+    @Transactional
+    @Audit(action = AuditAction.CLEANUP, outcome = Audit.Outcome.SUCCESS, jobId = "#jobId", condition = "#result == 1")
+    public int markCleanedUp(UUID jobId, String storagePath) {
+        return documentJobRepository.clearStoragePath(jobId, storagePath);
+    }
+
     // Timestamp columns are TIMESTAMPTZ written as UTC (hibernate.jdbc.time_zone)
     private LocalDateTime now() {
         return LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
