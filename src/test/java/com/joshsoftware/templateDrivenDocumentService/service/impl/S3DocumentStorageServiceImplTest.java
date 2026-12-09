@@ -6,11 +6,13 @@ import com.joshsoftware.templateDrivenDocumentService.exception.DocumentMissingE
 import com.joshsoftware.templateDrivenDocumentService.exception.StorageException;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.AbortableInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
@@ -24,6 +26,7 @@ import java.io.IOException;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -141,6 +144,69 @@ class S3DocumentStorageServiceImplTest {
         S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
 
         assertThatThrownBy(() -> storage.open(KEY))
+                .isInstanceOf(StorageException.class)
+                .hasCauseInstanceOf(SdkClientException.class);
+    }
+
+    @Test
+    void deleteSendsBucketAndKey() {
+        S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
+
+        storage.delete(KEY);
+
+        ArgumentCaptor<DeleteObjectRequest> request = ArgumentCaptor.forClass(DeleteObjectRequest.class);
+        verify(s3Client).deleteObject(request.capture());
+        assertThat(request.getValue().bucket()).isEqualTo("documents");
+        assertThat(request.getValue().key()).isEqualTo(KEY);
+    }
+
+    // A repeated delete (retry, another instance, the lifecycle rule) must not fail
+    @Test
+    void deleteOfAMissingKeyIsSuccess() {
+        when(s3Client.deleteObject(any(DeleteObjectRequest.class)))
+                .thenThrow(NoSuchKeyException.builder().statusCode(404).message("missing").build());
+        S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
+
+        assertThatCode(() -> storage.delete(KEY)).doesNotThrowAnyException();
+    }
+
+    // A wrong bucket must not count as deleted, or cleanup would audit files that still exist
+    @Test
+    void deleteWithANoSuchBucketIsStorageException() {
+        when(s3Client.deleteObject(any(DeleteObjectRequest.class))).thenThrow(S3Exception.builder()
+                .statusCode(404)
+                .awsErrorDetails(AwsErrorDetails.builder().errorCode("NoSuchBucket").build())
+                .message("no bucket")
+                .build());
+        S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
+
+        assertThatThrownBy(() -> storage.delete(KEY))
+                .isInstanceOf(StorageException.class)
+                .hasMessage("Could not delete PDF from S3");
+    }
+
+    @Test
+    void deleteWithAnS3ErrorIsStorageException() {
+        S3Exception denied = (S3Exception) S3Exception.builder()
+                .statusCode(403)
+                .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDenied").build())
+                .message("denied")
+                .build();
+        when(s3Client.deleteObject(any(DeleteObjectRequest.class))).thenThrow(denied);
+        S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
+
+        assertThatThrownBy(() -> storage.delete(KEY))
+                .isInstanceOf(StorageException.class)
+                .hasCause(denied);
+    }
+
+    @Test
+    void deleteWithAnSdkFailureIsStorageException() {
+        when(s3Client.deleteObject(any(DeleteObjectRequest.class)))
+                .thenThrow(SdkClientException.create("connection refused"));
+        S3DocumentStorageServiceImpl storage = new S3DocumentStorageServiceImpl(s3Client, properties(null));
+
+        assertThatThrownBy(() -> storage.delete(KEY))
                 .isInstanceOf(StorageException.class)
                 .hasCauseInstanceOf(SdkClientException.class);
     }

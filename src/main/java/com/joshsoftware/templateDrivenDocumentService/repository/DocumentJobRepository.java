@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.dto.JobDownloadView;
+import com.joshsoftware.templateDrivenDocumentService.dto.StoredFileRef;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,4 +43,18 @@ public interface DocumentJobRepository extends JpaRepository<DocumentJob, UUID> 
             SELECT id, CAST('EXPIRE' AS audit_action), CAST('SUCCESS' AS audit_outcome), NULL, :now FROM expired
             """)
     int markExpired(@Param("now") LocalDateTime now, @Param("limit") int limit);
+
+    // EXPIRED or FAILED jobs still holding a PDF, oldest first; literal statuses so idx_document_jobs_cleanup applies
+    @Query(nativeQuery = true, value = """
+            SELECT id AS jobId, storage_path AS storagePath FROM document_jobs
+            WHERE storage_path IS NOT NULL AND status IN ('EXPIRED', 'FAILED')
+            ORDER BY completed_at
+            LIMIT :limit
+            """)
+    List<StoredFileRef> findCleanupCandidates(@Param("limit") int limit);
+
+    // Clears storage_path only if it still holds this path; 0 if another instance already cleared it
+    @Modifying
+    @Query("update DocumentJob j set j.storagePath = null where j.id = :id and j.storagePath = :storagePath")
+    int clearStoragePath(@Param("id") UUID id, @Param("storagePath") String storagePath);
 }

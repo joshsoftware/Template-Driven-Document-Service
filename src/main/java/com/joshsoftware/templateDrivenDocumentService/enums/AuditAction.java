@@ -11,5 +11,8 @@ public enum AuditAction {
     DOWNLOAD,
 
     // Download window passed and the job was marked EXPIRED.
-    EXPIRE
+    EXPIRE,
+
+    // PDF of an EXPIRED or FAILED job was deleted from storage.
+    CLEANUP
 }
