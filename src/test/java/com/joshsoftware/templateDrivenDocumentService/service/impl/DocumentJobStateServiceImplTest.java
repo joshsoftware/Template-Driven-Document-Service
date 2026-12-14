@@ -73,4 +73,23 @@ class DocumentJobStateServiceImplTest {
         assertThat(failed.outcome()).isEqualTo(Audit.Outcome.FAILURE);
         assertThat(failed.mode()).isEqualTo(Audit.Mode.SAME_TRANSACTION);
     }
+
+    @Test
+    void markCleanedUpClearsThePathAndReturnsRowsUpdated() {
+        when(jobs.clearStoragePath(JOB_ID, "statement/v1/x.pdf")).thenReturn(1);
+
+        assertThat(service.markCleanedUp(JOB_ID, "statement/v1/x.pdf")).isEqualTo(1);
+    }
+
+    @Test
+    void markCleanedUpDeclaresAConditionalCleanupAudit() throws NoSuchMethodException {
+        Audit cleaned = DocumentJobStateServiceImpl.class
+                .getMethod("markCleanedUp", UUID.class, String.class).getAnnotation(Audit.class);
+
+        assertThat(cleaned.action()).isEqualTo(AuditAction.CLEANUP);
+        assertThat(cleaned.outcome()).isEqualTo(Audit.Outcome.SUCCESS);
+        assertThat(cleaned.mode()).isEqualTo(Audit.Mode.SAME_TRANSACTION);
+        assertThat(cleaned.condition()).isEqualTo("#result == 1");
+        assertThat(cleaned.channel()).isEmpty();
+    }
 }

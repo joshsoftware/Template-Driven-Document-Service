@@ -13,6 +13,6 @@ public enum JobStatus {
     // Generation failed. The reason is in error_code.
     FAILED,
 
-    // PDF was removed after the retention period.
+    // Download window passed; the PDF is deleted by the cleanup sweep.
     EXPIRED
 }
