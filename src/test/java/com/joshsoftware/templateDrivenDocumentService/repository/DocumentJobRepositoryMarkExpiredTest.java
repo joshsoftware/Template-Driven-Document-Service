@@ -1,9 +1,9 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
-import com.joshsoftware.templateDrivenDocumentService.entity.Template;
+import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.enums.JobStatus;
-import com.joshsoftware.templateDrivenDocumentService.enums.TemplateStatus;
+import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentCleanupScheduler;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,24 +40,27 @@ class DocumentJobRepositoryMarkExpiredTest {
     @Autowired
     private DocumentJobRepository jobs;
     @Autowired
-    private TemplateRepository templates;
+    private ActiveTemplateRepository templates;
     @Autowired
     private JdbcTemplate jdbc;
 
     private final LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS);
-    private Template template;
+    private ActiveTemplate template;
 
     @BeforeEach
     void setUp() {
         // Push rows already in the DB out of this test's way (rolled back with the test)
         jdbc.update("UPDATE document_jobs SET expires_at = TIMESTAMPTZ '2999-01-01' WHERE status = 'READY'");
 
-        template = new Template();
-        template.setTemplateId("expiry-test-" + UUID.randomUUID());
-        template.setName("Expiry test");
+        template = new ActiveTemplate();
+        template.setTemplateId("expiryTest" + UUID.randomUUID().toString().replace("-", ""));
+        template.setDescription("Expiry test");
         template.setVersion(1);
-        template.setStatus(TemplateStatus.DRAFT);
-        template.setCreatedAt(now);
+        template.setStatus(ActiveTemplateStatus.ACTIVE);
+        template.setTemplateHtml("<html/>");
+        template.setMappingJson("{}");
+        template.setContractJson("{}");
+        template.setCreatedAt(now.atOffset(ZoneOffset.UTC));
         templates.saveAndFlush(template);
     }
 
