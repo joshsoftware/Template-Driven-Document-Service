@@ -2,7 +2,6 @@ package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinition;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
-import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.definition.DocumentDefinitionRegistry;
 import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus;
@@ -11,7 +10,8 @@ import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateR
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-// DB-backed registry: loads the ACTIVE active_templates row and parses it into a DocumentDefinition.
+// DB-backed registry: loads the requested active_templates row and parses it into a DocumentDefinition.
+// Only published, reviewed content is in active_templates, so drafts can never be served here.
 // Stage 1 has no config cache, so every request reads and parses the row again.
 // Lives outside engine because it uses JPA; EngineConfig creates the bean.
 @Slf4j
@@ -21,15 +21,13 @@ public class DbDocumentDefinitionRegistry implements DocumentDefinitionRegistry 
     private final ActiveTemplateRepository activeTemplateRepository;
     private final DocumentDefinitionParser parser;
 
-    // ConfigNotFoundException (404) when there is no ACTIVE version,
+    // ConfigNotFoundException (404) when the version doesn't exist or is INACTIVE,
     // InvalidDefinitionException (500) when its stored config is broken
     @Override
-    public DocumentDefinition get(String templateId) {
-        ActiveTemplate template = activeTemplateRepository.findByTemplateIdAndStatus(templateId, ActiveTemplateStatus.ACTIVE)
-                .orElseThrow(() -> new ConfigNotFoundException(templateId));
-        if (template.getTemplateHtml() == null || template.getTemplateHtml().isBlank()) {
-            throw new InvalidDefinitionException("template: template_html is empty");
-        }
+    public DocumentDefinition get(String templateId, int version) {
+        ActiveTemplate template = activeTemplateRepository.findByTemplateIdAndVersion(templateId, version)
+                .filter(t -> t.getStatus() == ActiveTemplateStatus.ACTIVE)
+                .orElseThrow(() -> new ConfigNotFoundException(templateId, version));
         DocumentDefinition definition = parser.parse(template.getId(), template.getTemplateId(),
                 template.getVersion(), template.getTemplateHtml(), template.getContractJson(),
                 template.getMappingJson());

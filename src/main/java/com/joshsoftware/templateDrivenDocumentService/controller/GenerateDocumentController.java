@@ -34,8 +34,8 @@ public class GenerateDocumentController {
     public ResponseEntity<ApiResponse<GenerateDocumentResponseDTO>> generateDocument(@Valid @RequestBody GenerateDocumentRequestDTO request) {
         long start = System.currentTimeMillis();
         // Never log the payload: it holds customer data.
-        log.info("[GenerateDocumentController#generateDocument] start templateId={} channel={}",
-                request.getTemplateId(), request.getChannel());
+        log.info("[GenerateDocumentController#generateDocument] start templateId={} version={} channel={}",
+                request.getTemplateId(), request.getVersion(), request.getChannel());
 
         String requestId = MDC.get(MdcConstants.REQUEST_ID);
         GenerateDocumentResponseDTO response = documentGenerationService.generate(request, requestId);

@@ -2,6 +2,7 @@ package com.joshsoftware.templateDrivenDocumentService.dto.request;
 
 import com.joshsoftware.templateDrivenDocumentService.annotation.NonEmptyJsonObject;
 import com.joshsoftware.templateDrivenDocumentService.enums.Channel;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -18,10 +19,16 @@ import tools.jackson.databind.JsonNode;
 @NoArgsConstructor
 public class GenerateDocumentRequestDTO {
 
-    // Id of the template to generate the document from. Letters and digits only, 1 to 50 characters.
+    // Id of the template to generate the document from. Letters and digits only, 1 to 64 characters
+    // (same rule as active_templates.template_id).
     @NotBlank
-    @Pattern(regexp = "^[A-Za-z0-9]{1,50}$")
+    @Pattern(regexp = "^[A-Za-z0-9]{1,64}$")
     private String templateId;
+
+    // Published version of the template to use. Several versions can be ACTIVE at once, so it is required.
+    @NotNull
+    @Min(1)
+    private Integer version;
 
     // One of MOBILE (mobile banking), NET_BANKING (net banking), WHATSAPP (WhatsApp banking).
     // An unknown value cannot be read into the enum and gives 400 INVALID_REQUEST.

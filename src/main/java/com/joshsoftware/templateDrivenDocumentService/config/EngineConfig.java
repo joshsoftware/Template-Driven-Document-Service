@@ -39,7 +39,7 @@ public class EngineConfig {
         return new DocumentDefinitionParser(jsonMapper);
     }
 
-    // Reads the ACTIVE template row and parses it on every call (no cache in Stage 1)
+    // Reads the requested ACTIVE version and parses it on every call (no cache in Stage 1)
     @Bean
     public DocumentDefinitionRegistry documentDefinitionRegistry(ActiveTemplateRepository activeTemplateRepository,
                                                                  DocumentDefinitionParser parser) {

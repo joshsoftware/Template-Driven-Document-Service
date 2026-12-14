@@ -36,10 +36,10 @@ class GenerateDocumentUnknownFieldTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"extraField\":1,\"payload\":{\"a\":1}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"payload\":{\"a\":1},\"extraField\":null}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"TemplateId\":\"x\",\"payload\":{\"a\":1}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"extraField\":1,\"extraField\":2,\"payload\":{\"a\":1}}"})
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"extraField\":1,\"payload\":{\"a\":1}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"a\":1},\"extraField\":null}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"TemplateId\":\"x\",\"payload\":{\"a\":1}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"extraField\":1,\"extraField\":2,\"payload\":{\"a\":1}}"})
     void unknownTopLevelFieldGivesInvalidRequest(String body) throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
@@ -51,7 +51,7 @@ class GenerateDocumentUnknownFieldTest {
     @Test
     void unknownFieldsInsidePayloadAreStillAccepted() throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"payload\":{\"anything\":1}}"))
+                        .content("{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"anything\":1}}"))
                 .andExpect(status().isOk());
     }
 }
