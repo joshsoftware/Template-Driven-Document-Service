@@ -67,15 +67,25 @@ class AdminSchemaGuardsTest {
     @Test
     void rejectionNeedsAComment() {
         UUID id = inReviewDraft();
-        assertRefused(() -> jdbc.update("UPDATE draft_templates SET stage = 'REJECTED' WHERE id = ?", id),
-                "ck_draft_templates_reject_comment");
+        assertRefused(() -> jdbc.update("UPDATE draft_templates SET stage = 'IN_PROGRESS' WHERE id = ?", id),
+                "a rejection needs a review_comment");
+    }
+
+    @Test
+    void rejectionGoesBackToInProgressWithComments() {
+        UUID id = inReviewDraft();
+        jdbc.update("UPDATE draft_templates SET stage = 'IN_PROGRESS', review_comment = 'fix the header', "
+                + "reviewed_by = ? WHERE id = ?", checker, id);
+        assertThat(jdbc.queryForObject("SELECT stage::text FROM draft_templates WHERE id = ?", String.class, id))
+                .isEqualTo("IN_PROGRESS");
+        jdbc.update("UPDATE draft_templates SET template_html = 'fixed' WHERE id = ?", id);
     }
 
     @Test
     void contentIsFrozenInReview() {
         UUID id = inReviewDraft();
         assertRefused(() -> jdbc.update("UPDATE draft_templates SET template_html = 'other' WHERE id = ?", id),
-                "can only be edited in IN_PROGRESS or REJECTED");
+                "can only be edited in IN_PROGRESS");
     }
 
     @Test

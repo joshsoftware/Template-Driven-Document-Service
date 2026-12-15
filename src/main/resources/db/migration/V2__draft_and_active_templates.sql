@@ -4,7 +4,8 @@
 -- ---------------------------------------------------------------
 -- Enum types
 -- ---------------------------------------------------------------
-CREATE TYPE draft_template_stage   AS ENUM ('IN_PROGRESS', 'IN_REVIEW', 'REJECTED', 'APPROVED', 'PUBLISHED');
+-- Rejecting is an action, not a stage: a rejected draft goes back from IN_REVIEW to IN_PROGRESS with review_comment
+CREATE TYPE draft_template_stage   AS ENUM ('IN_PROGRESS', 'IN_REVIEW', 'APPROVED', 'PUBLISHED');
 CREATE TYPE draft_template_status  AS ENUM ('DRAFT', 'SAVED', 'ACTIVE');
 CREATE TYPE verification_status    AS ENUM ('PASS', 'FAIL');
 CREATE TYPE active_template_status AS ENUM ('ACTIVE', 'INACTIVE');
@@ -122,12 +123,12 @@ CREATE TABLE draft_templates (
         CHECK (template_id ~ '^[A-Za-z0-9]{1,64}$'),
     -- status follows stage
     CONSTRAINT ck_draft_templates_stage_status
-        CHECK (   (stage IN ('IN_PROGRESS', 'IN_REVIEW', 'REJECTED') AND status = 'DRAFT')
+        CHECK (   (stage IN ('IN_PROGRESS', 'IN_REVIEW') AND status = 'DRAFT')
                OR (stage = 'APPROVED'  AND status = 'SAVED')
                OR (stage = 'PUBLISHED' AND status = 'ACTIVE')),
-    -- past the editable stages only when complete and verified
+    -- past the editable stage only when complete and verified
     CONSTRAINT ck_draft_templates_ready
-        CHECK (stage IN ('IN_PROGRESS', 'REJECTED')
+        CHECK (stage = 'IN_PROGRESS'
                OR (description   IS NOT NULL
                AND template_html IS NOT NULL AND mapping_json IS NOT NULL AND contract_json IS NOT NULL
                AND template_html_verification_status = 'PASS'
@@ -135,10 +136,8 @@ CREATE TABLE draft_templates (
                AND mapping_json_verification_status  = 'PASS')),
     -- maker-checker: the reviewer is never the creator
     CONSTRAINT ck_draft_templates_reviewer_not_creator
-        CHECK (reviewed_by IS NULL OR reviewed_by <> created_by),
-    -- a rejection always carries comments
-    CONSTRAINT ck_draft_templates_reject_comment
-        CHECK (stage <> 'REJECTED' OR review_comment IS NOT NULL)
+        CHECK (reviewed_by IS NULL OR reviewed_by <> created_by)
+    -- a rejection (IN_REVIEW -> IN_PROGRESS) must carry a comment: enforced in fn_draft_templates_guard
 );
 -- At most one open (not yet published) draft per template_id
 CREATE UNIQUE INDEX uq_draft_templates_one_open
@@ -198,7 +197,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 -- ---------------------------------------------------------------
--- draft_templates: allowed stage moves only; content changes only in IN_PROGRESS / REJECTED;
+-- draft_templates: allowed stage moves only; a rejection carries a comment; content changes only in IN_PROGRESS;
 -- template_id, created_by and source never change; PUBLISHED is final
 -- ---------------------------------------------------------------
 CREATE FUNCTION fn_draft_templates_guard() RETURNS TRIGGER AS $$
@@ -212,12 +211,17 @@ BEGIN
         RAISE EXCEPTION 'draft_templates row %: template_id, created_by and source are fixed', OLD.id;
     END IF;
     IF NEW.stage <> OLD.stage AND NOT (
-           (OLD.stage IN ('IN_PROGRESS', 'REJECTED') AND NEW.stage = 'IN_REVIEW')
-        OR (OLD.stage = 'IN_REVIEW' AND NEW.stage IN ('REJECTED', 'APPROVED'))
-        OR (OLD.stage = 'APPROVED'  AND NEW.stage = 'PUBLISHED')) THEN
+           (OLD.stage = 'IN_PROGRESS' AND NEW.stage = 'IN_REVIEW')
+        OR (OLD.stage = 'IN_REVIEW'   AND NEW.stage IN ('IN_PROGRESS', 'APPROVED'))
+        OR (OLD.stage = 'APPROVED'    AND NEW.stage = 'PUBLISHED')) THEN
         RAISE EXCEPTION 'draft_templates row %: % -> % is not allowed', OLD.id, OLD.stage, NEW.stage;
     END IF;
-    IF OLD.stage NOT IN ('IN_PROGRESS', 'REJECTED') AND (
+    -- Reject: back to IN_PROGRESS, always with the checker's comments
+    IF OLD.stage = 'IN_REVIEW' AND NEW.stage = 'IN_PROGRESS'
+       AND (NEW.review_comment IS NULL OR btrim(NEW.review_comment) = '') THEN
+        RAISE EXCEPTION 'draft_templates row %: a rejection needs a review_comment', OLD.id;
+    END IF;
+    IF OLD.stage <> 'IN_PROGRESS' AND (
            NEW.description                       IS DISTINCT FROM OLD.description
         OR NEW.template_html                     IS DISTINCT FROM OLD.template_html
         OR NEW.mapping_json                      IS DISTINCT FROM OLD.mapping_json
@@ -225,7 +229,7 @@ BEGIN
         OR NEW.template_html_verification_status IS DISTINCT FROM OLD.template_html_verification_status
         OR NEW.contract_json_verification_status IS DISTINCT FROM OLD.contract_json_verification_status
         OR NEW.mapping_json_verification_status  IS DISTINCT FROM OLD.mapping_json_verification_status) THEN
-        RAISE EXCEPTION 'draft_templates row % can only be edited in IN_PROGRESS or REJECTED', OLD.id;
+        RAISE EXCEPTION 'draft_templates row % can only be edited in IN_PROGRESS', OLD.id;
     END IF;
     RETURN NEW;
 END;
