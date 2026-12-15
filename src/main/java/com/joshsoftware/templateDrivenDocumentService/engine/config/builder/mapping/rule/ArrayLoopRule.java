@@ -10,7 +10,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
 
-// Rule C: template name[].… loops over one bank array; the template's first [] reads the bank's first []
+// Rule : template name[].… loops over one bank array; the template's first [] reads the bank's first []
 public final class ArrayLoopRule {
 
     private ArrayLoopRule() {
@@ -26,7 +26,7 @@ public final class ArrayLoopRule {
             if (pair.isKeyword()) {
                 continue;
             }
-            // V3b: a loop field must come from inside the loop's bank array
+            //a loop field must come from inside the loop's bank array
             if (PathUtils.lists(pair.bank()) == 0) {
                 throw violation(MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, pair.field());
             }

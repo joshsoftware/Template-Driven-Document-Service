@@ -11,7 +11,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.util.List;
 import java.util.Map;
 
-// Rule D: template object name.… takes the one item of a bank array that matches its filter
+// template object name.… takes the one item of a bank array that matches its filter
 public final class FilteredItemRule {
 
     private FilteredItemRule() {
@@ -35,7 +35,7 @@ public final class FilteredItemRule {
                 throw violation(MappingGenerationViolationRule.LIST_COUNT_MISMATCH, pair.field());
             }
             String pairFrom = PathUtils.beforeFirstList(pair.bank());
-            // V4: every field from the same bank array
+            //every field from the same bank array
             if (from != null && !from.equals(pairFrom)) {
                 throw violation(MappingGenerationViolationRule.MIXED_BANK_PARENTS, groupPath);
             }

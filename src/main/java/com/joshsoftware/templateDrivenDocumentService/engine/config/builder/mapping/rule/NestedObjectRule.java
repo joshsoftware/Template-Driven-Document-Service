@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-// Rule E: template object name.… from one bank object.
+// Rule : template object name.… from one bank object.
 // select {} because the engine has no bare nested object (V4a, V4b)
 public final class NestedObjectRule {
 
@@ -42,7 +42,7 @@ public final class NestedObjectRule {
         if (parents.isEmpty()) {
             throw violation(MappingGenerationViolationRule.NO_BANK_SOURCE, groupPath);
         }
-        // V4: no shared bank object means the fields come from different parents
+        // no shared bank object means the fields come from different parents
         List<String> common = PathUtils.commonPrefix(parents);
         if (common.isEmpty()) {
             throw violation(MappingGenerationViolationRule.MIXED_BANK_PARENTS, groupPath);

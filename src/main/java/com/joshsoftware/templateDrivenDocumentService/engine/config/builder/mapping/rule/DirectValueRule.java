@@ -7,7 +7,7 @@ import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.util
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 
-// Rule A (a plain bank path) and rule B (a keyword) for a template value
+//(a plain bank path) and rule B (a keyword) for a template value
 public final class DirectValueRule {
 
     private DirectValueRule() {
