@@ -1,6 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.config;
 
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadSource;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;

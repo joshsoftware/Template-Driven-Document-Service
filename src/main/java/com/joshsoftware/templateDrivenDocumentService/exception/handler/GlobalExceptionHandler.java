@@ -6,7 +6,7 @@ import com.joshsoftware.templateDrivenDocumentService.dto.ViolationDTO;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;

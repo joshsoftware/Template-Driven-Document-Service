@@ -1,5 +1,7 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure;
 
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadViolationRule;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;

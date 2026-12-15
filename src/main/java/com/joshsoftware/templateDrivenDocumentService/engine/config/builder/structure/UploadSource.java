@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure;
 
 // Which builder upload a file is: only template fields get the naming rules
 public enum UploadSource {

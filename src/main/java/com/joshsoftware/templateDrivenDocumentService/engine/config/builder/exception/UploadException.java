@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
 import lombok.Getter;

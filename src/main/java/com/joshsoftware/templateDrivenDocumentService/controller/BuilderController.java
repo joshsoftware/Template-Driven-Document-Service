@@ -2,7 +2,7 @@ package com.joshsoftware.templateDrivenDocumentService.controller;
 
 import com.joshsoftware.templateDrivenDocumentService.dto.ApiResponse;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.ParseResponseDTO;
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadSource;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadSource;
 import com.joshsoftware.templateDrivenDocumentService.service.BuilderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,5 +1,7 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure;
 
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadViolationRule;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

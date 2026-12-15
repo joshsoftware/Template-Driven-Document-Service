@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadFieldType;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadFieldType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
