@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception;
 
 // Why pairs could not become mapping.json; each message names paths only, never values
-public enum GenerationViolationRule {
+public enum MappingGenerationViolationRule {
 
     NO_FIELDS("No field is mapped"),
     BAD_TEMPLATE_PATH("Template path %s is not a field path"),
@@ -19,7 +19,7 @@ public enum GenerationViolationRule {
 
     private final String template;
 
-    GenerationViolationRule(String template) {
+    MappingGenerationViolationRule(String template) {
         this.template = template;
     }
 

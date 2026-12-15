@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.GenerationViolationRule;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationViolationRule;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
 import org.junit.jupiter.api.Test;
@@ -178,7 +178,7 @@ class MappingGeneratorTest {
     @ParameterizedTest
     @MethodSource("unsupportedPairs")
     void refusesPairsMappingJsonCannotExpress(Map<String, String> fields, Map<String, Map<String, String>> filters,
-                                               GenerationViolationRule rule, String field, String message) {
+                                               MappingGenerationViolationRule rule, String field, String message) {
         assertThatThrownBy(() -> MappingGenerator.generate(new RawMapping(DATE_FORMATS, filters, fields)))
                 .isInstanceOfSatisfying(MappingGenerationException.class, e -> {
                     assertThat(e.getRule()).isEqualTo(rule);
@@ -189,43 +189,45 @@ class MappingGeneratorTest {
 
     static Stream<Arguments> unsupportedPairs() {
         return Stream.of(
-                arguments(Map.of(), Map.of(), GenerationViolationRule.NO_FIELDS, null, "No field is mapped"),
-                arguments(Map.of("address..city", "A.City"), Map.of(), GenerationViolationRule.BAD_TEMPLATE_PATH,
+                arguments(Map.of(), Map.of(), MappingGenerationViolationRule.NO_FIELDS, null, "No field is mapped"),
+                arguments(Map.of("address..city", "A.City"), Map.of(), MappingGenerationViolationRule.BAD_TEMPLATE_PATH,
                         "address..city", "Template path address..city is not a field path"),
-                arguments(Map.of("city", "A City"), Map.of(), GenerationViolationRule.BAD_BANK_PATH,
+                arguments(Map.of("city", "A City"), Map.of(), MappingGenerationViolationRule.BAD_BANK_PATH,
                         "city", "Bank path for city is not a payload path"),
                 arguments(fields("address", "A.Address", "address.city", "A.City"), Map.of(),
-                        GenerationViolationRule.TEMPLATE_PATH_CONFLICT, "address",
+                        MappingGenerationViolationRule.TEMPLATE_PATH_CONFLICT, "address",
                         "Template path address is used both as a value and as an object or list"),
-                arguments(Map.of("amount", "Txns[].Amt"), Map.of(), GenerationViolationRule.LIST_COUNT_MISMATCH,
+                arguments(Map.of("amount", "Txns[].Amt"), Map.of(), MappingGenerationViolationRule.LIST_COUNT_MISMATCH,
                         "amount", "Template path amount and its bank path have a different number of lists"),
                 arguments(Map.of("transactions[].charges[].type", "Txns[].ChargeType"), Map.of(),
-                        GenerationViolationRule.LIST_COUNT_MISMATCH, "transactions[].charges[].type",
+                        MappingGenerationViolationRule.LIST_COUNT_MISMATCH, "transactions[].charges[].type",
                         "Template path transactions[].charges[].type and its bank path have a different number of lists"),
                 // V3b: a loop field from outside the loop's bank array
                 arguments(fields("transactions[].amount", "Txns[].Amt", "transactions[].from", "Period.FromDate"),
-                        Map.of(), GenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, "transactions[].from",
+                        Map.of(), MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, "transactions[].from",
                         "Field transactions[].from reads from outside the bank list of its loop; not supported in phase 1"),
                 arguments(fields("transactions[].amount", "Txns[].Amt", "transactions[].fee", "Fees[].Amt"),
-                        Map.of(), GenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, "transactions[].fee",
+                        Map.of(), MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, "transactions[].fee",
                         "Field transactions[].fee reads from outside the bank list of its loop; not supported in phase 1"),
                 // V4: one template object from two bank objects
                 arguments(fields("address.city", "Customer.City", "address.branch", "Account.Branch"), Map.of(),
-                        GenerationViolationRule.MIXED_BANK_PARENTS, "address",
+                        MappingGenerationViolationRule.MIXED_BANK_PARENTS, "address",
                         "Fields of address come from different bank objects; not supported in phase 1"),
                 arguments(fields("address.city", "Home[].City", "address.pin", "Work[].Pin"),
-                        Map.of("address", Map.of("Type", "HOME")), GenerationViolationRule.MIXED_BANK_PARENTS, "address",
+                        Map.of("address", Map.of("Type", "HOME")),
+                        MappingGenerationViolationRule.MIXED_BANK_PARENTS, "address",
                         "Fields of address come from different bank objects; not supported in phase 1"),
                 arguments(Map.of("address.city", "Customer.Addresses[].City"), Map.of(),
-                        GenerationViolationRule.LIST_NEEDS_FILTER, "address",
+                        MappingGenerationViolationRule.LIST_NEEDS_FILTER, "address",
                         "Object address reads from a bank list; add a filter to choose the item"),
                 arguments(Map.of("address.city", "Customer.City"), Map.of("address", Map.of("Type", "HOME")),
-                        GenerationViolationRule.FILTER_ON_NON_LIST, "address",
+                        MappingGenerationViolationRule.FILTER_ON_NON_LIST, "address",
                         "Filter on address needs its fields to come from a bank list"),
-                arguments(Map.of("address.printedOn", "TODAY"), Map.of(), GenerationViolationRule.NO_BANK_SOURCE,
+                arguments(Map.of("address.printedOn", "TODAY"), Map.of(), MappingGenerationViolationRule.NO_BANK_SOURCE,
                         "address", "address needs at least one field mapped to a bank path"),
                 arguments(Map.of("city", "Customer.City"), Map.of("address", Map.of("Type", "HOME")),
-                        GenerationViolationRule.UNUSED_FILTER, "address", "Filter address matches no template object"));
+                        MappingGenerationViolationRule.UNUSED_FILTER, "address",
+                        "Filter address matches no template object"));
     }
 
     private static JsonNode generate(Map<String, String> fields, Map<String, Map<String, String>> filters) {
