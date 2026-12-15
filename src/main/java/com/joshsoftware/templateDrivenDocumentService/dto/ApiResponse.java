@@ -25,4 +25,13 @@ public class ApiResponse<T> {
                 .data(data)
                 .build();
     }
+
+    // Builds a 201 Created response (template admin creates).
+    public static <T> ApiResponse<T> created(String message, T data) {
+        return ApiResponse.<T>builder()
+                .message(message)
+                .statusCode(HttpStatus.CREATED.value())
+                .data(data)
+                .build();
+    }
 }

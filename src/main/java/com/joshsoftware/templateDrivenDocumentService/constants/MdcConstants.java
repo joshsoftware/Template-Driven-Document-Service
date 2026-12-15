@@ -8,4 +8,7 @@ public interface MdcConstants {
 
     // Set once the job is created.
     String JOB_ID = "jobId";
+
+    // Set on admin requests once the admin user is known.
+    String ADMIN_USER = "adminUser";
 }

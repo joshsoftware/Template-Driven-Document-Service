@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.exception.handler;
 
 import com.joshsoftware.templateDrivenDocumentService.constants.MdcConstants;
+import com.joshsoftware.templateDrivenDocumentService.dto.CheckIssueDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.ErrorResponse;
 import com.joshsoftware.templateDrivenDocumentService.dto.ViolationDTO;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
@@ -10,6 +11,8 @@ import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
 import com.joshsoftware.templateDrivenDocumentService.exception.AppException;
+import com.joshsoftware.templateDrivenDocumentService.exception.DraftExistsException;
+import com.joshsoftware.templateDrivenDocumentService.exception.TemplateInvalidException;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +22,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -50,6 +54,29 @@ public class GlobalExceptionHandler {
                 code, ex.getClass().getSimpleName(), causeType(ex));
         log.debug("[GlobalExceptionHandler#handleEngineException] stack trace", ex);
         return build(code, null);
+    }
+
+    // Template fails verification on submit, approve or publish. Returns 422 with the issues.
+    @ExceptionHandler(TemplateInvalidException.class)
+    public ResponseEntity<ErrorResponse> handleTemplateInvalid(TemplateInvalidException ex) {
+        log.warn("[GlobalExceptionHandler#handleTemplateInvalid] errorCode={} detail={} issues={}",
+                ex.getErrorCode(), ex.getMessage(), ex.getIssues().size());
+        return buildAdmin(ex.getErrorCode(), ex.getIssues(), null);
+    }
+
+    // The template already has an open draft. Returns 409 with that draft's id.
+    @ExceptionHandler(DraftExistsException.class)
+    public ResponseEntity<ErrorResponse> handleDraftExists(DraftExistsException ex) {
+        log.warn("[GlobalExceptionHandler#handleDraftExists] errorCode={} detail={}", ex.getErrorCode(), ex.getMessage());
+        return buildAdmin(ex.getErrorCode(), null, ex.getDraftId());
+    }
+
+    // Path or query value of the wrong type (e.g. a version that isn't a number). Returns 400.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        log.warn("[GlobalExceptionHandler#handleTypeMismatch] errorCode={} parameter={}",
+                ErrorCode.INVALID_REQUEST, ex.getName());
+        return build(ErrorCode.INVALID_REQUEST, null);
     }
 
     // Our own exceptions. Status comes from the error code.
@@ -121,6 +148,11 @@ public class GlobalExceptionHandler {
     // Builds the error response with the request id and job id.
     private ResponseEntity<ErrorResponse> build(ErrorCode code, List<ViolationDTO> violations) {
         ErrorResponse body = ErrorResponse.of(code, MDC.get(MdcConstants.REQUEST_ID), jobIdFromMdc(), violations);
+        return ResponseEntity.status(code.httpStatus()).body(body);
+    }
+
+    private ResponseEntity<ErrorResponse> buildAdmin(ErrorCode code, List<CheckIssueDTO> issues, UUID draftId) {
+        ErrorResponse body = ErrorResponse.ofAdmin(code, MDC.get(MdcConstants.REQUEST_ID), issues, draftId);
         return ResponseEntity.status(code.httpStatus()).body(body);
     }
 

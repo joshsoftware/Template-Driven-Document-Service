@@ -34,6 +34,11 @@ tdds:
   engine:
     # Zone for "today" in documents (statement date, generated at)
     zone: ${TDDS_ENGINE_ZONE:Asia/Kolkata}
+  admin:
+    # Header the admin ingress sets after login with the admin_users.username (Template Admin LLD v2 §1.4).
+    user-header: ${TDDS_ADMIN_USER_HEADER:X-Admin-User}
+    # First USER_ADMIN, created at startup only when there is no active one. Leave unset after first deployment.
+    bootstrap-user-admin: ${TDDS_ADMIN_BOOTSTRAP_USER_ADMIN:}
   storage:
     # Generated PDFs. MinIO in development, AWS S3 on staging and production (see the profile files).
     s3:
@@ -45,5 +50,6 @@ server:
   port: ${PORT:8080}
 logging:
   pattern:
-    # Adds the MDC request id and job id (set by RequestIdFilter) to every log line.
-    correlation: "[requestId=%X{requestId:-} jobId=%X{jobId:-}] "
+    # Adds the MDC request id and job id (set by RequestIdFilter) to every log line,
+    # and the admin user on admin requests (set by AdminAuthInterceptor).
+    correlation: "[requestId=%X{requestId:-} jobId=%X{jobId:-} adminUser=%X{adminUser:-}] "

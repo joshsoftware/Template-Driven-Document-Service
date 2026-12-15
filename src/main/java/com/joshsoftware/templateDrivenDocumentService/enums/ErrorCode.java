@@ -25,6 +25,25 @@ public enum ErrorCode {
     DOCUMENT_EXPIRED(HttpStatus.GONE, "Document is no longer available"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred"),
 
+    // Template admin (Template Admin LLD v2 §5.2)
+    ADMIN_USER_REQUIRED(HttpStatus.UNAUTHORIZED, "Admin user is required"),
+    ADMIN_USER_NOT_ALLOWED(HttpStatus.FORBIDDEN, "Admin user is not registered or is disabled"),
+    ROLE_REQUIRED(HttpStatus.FORBIDDEN, "Admin user does not have the role for this action"),
+    SELF_REVIEW(HttpStatus.FORBIDDEN, "A draft cannot be reviewed by its creator, submitter or last editor"),
+    SELF_ROLE_CHANGE(HttpStatus.FORBIDDEN, "Admin users cannot change their own roles or status"),
+    TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "Template version not found"),
+    DRAFT_NOT_FOUND(HttpStatus.NOT_FOUND, "Draft not found"),
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Admin user not found"),
+    DRAFT_EXISTS(HttpStatus.CONFLICT, "The template already has an open draft"),
+    DRAFT_CHANGED(HttpStatus.CONFLICT, "The draft was changed by someone else"),
+    USER_EXISTS(HttpStatus.CONFLICT, "An admin user with this username already exists"),
+    USER_CHANGED(HttpStatus.CONFLICT, "The admin user was changed by someone else"),
+    LAST_USER_ADMIN(HttpStatus.CONFLICT, "The last active user admin cannot be removed"),
+    INVALID_STATE_TRANSITION(HttpStatus.CONFLICT, "Action is not allowed in the current state"),
+    INVALID_UPLOAD(HttpStatus.BAD_REQUEST, "Uploaded template content is invalid"),
+    TEMPLATE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "Template is incomplete or fails verification"),
+    PREVIEW_FAILED(HttpStatus.UNPROCESSABLE_CONTENT, "Template preview could not be produced"),
+
     // Wrong URL, method or content type
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not supported"),
