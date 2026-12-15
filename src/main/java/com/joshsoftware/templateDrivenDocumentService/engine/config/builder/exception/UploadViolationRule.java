@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception;
 
 // Why an upload was refused; each message names a key or path, never a value
 public enum UploadViolationRule {

@@ -1,7 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.service;
 
 import com.joshsoftware.templateDrivenDocumentService.dto.response.ParseResponseDTO;
-import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadSource;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadSource;
 
 // Mapping builder steps that need no saved draft
 public interface BuilderService {
