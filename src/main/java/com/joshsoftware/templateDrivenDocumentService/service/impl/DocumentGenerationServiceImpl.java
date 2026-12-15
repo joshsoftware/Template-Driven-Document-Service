@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 
 // Sync Stage 1 flow:
-//   1. registry.get(templateId)     - no ACTIVE template -> 404, broken config -> 500; no job yet (it needs a template row)
+//   1. registry.get(templateId, v)  - no ACTIVE version -> 404, broken config -> 500; no job yet (it needs a template row)
 //   2. job row PROCESSING           - committed on its own, so the FAILED update below is never rolled back with it
 //   3. map -> validate -> XHTML -> PDF
 //   4. store the PDF
@@ -62,10 +62,10 @@ public class DocumentGenerationServiceImpl implements DocumentGenerationService 
     @Override
     public GenerateDocumentResponseDTO generate(GenerateDocumentRequestDTO request, String requestId) {
         long start = System.currentTimeMillis();
-        log.info("[DocumentGenerationServiceImpl#generate] start templateId={} channel={}",
-                request.getTemplateId(), request.getChannel());
+        log.info("[DocumentGenerationServiceImpl#generate] start templateId={} version={} channel={}",
+                request.getTemplateId(), request.getVersion(), request.getChannel());
 
-        DocumentDefinition definition = registry.get(request.getTemplateId());
+        DocumentDefinition definition = registry.get(request.getTemplateId(), request.getVersion());
         String channel = request.getChannel().name();
         UUID jobId = createJob(definition, channel, requestId);
         // From here on, error responses and log lines carry the job id

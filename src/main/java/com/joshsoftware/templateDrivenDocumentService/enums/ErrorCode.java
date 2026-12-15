@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid"),
-    CONFIG_NOT_FOUND(HttpStatus.NOT_FOUND, "No active template found for the document type"),
+    CONFIG_NOT_FOUND(HttpStatus.NOT_FOUND, "No active template for the template id and version"),
     PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Request body exceeds the allowed size"),
     DATA_CONTRACT_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT, "Payload does not match the data contract"),
     MAPPING_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Template mapping configuration is invalid"),

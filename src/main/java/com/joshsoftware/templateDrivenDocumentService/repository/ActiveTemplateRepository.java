@@ -3,6 +3,8 @@ package com.joshsoftware.templateDrivenDocumentService.repository;
 import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -10,6 +12,16 @@ import java.util.UUID;
 // Published template versions. Rows are write-once (trg_active_templates_write_once); only the status changes.
 public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, UUID> {
 
-    // Generate path: the ACTIVE version of a template (one per template until publish exists)
-    Optional<ActiveTemplate> findByTemplateIdAndStatus(String templateId, ActiveTemplateStatus status);
+    // (template_id, version) is unique
+    Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version, ActiveTemplateStatus status);
+
+    // Highest published version of the template, or 0 when it has none
+    @Query("""
+        select coalesce(max(t.version), 0)
+        from ActiveTemplate t
+        where t.templateId = :templateId
+        and t.status = :status
+        """)
+    int findMaxVersion(@Param("templateId") String templateId, @Param("status") ActiveTemplateStatus status);
+
 }

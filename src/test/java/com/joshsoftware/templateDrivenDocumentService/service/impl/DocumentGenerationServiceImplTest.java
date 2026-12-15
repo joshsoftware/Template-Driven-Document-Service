@@ -88,7 +88,7 @@ class DocumentGenerationServiceImplTest {
                 new DefaultContractValidator(), new ThymeleafTemplateRenderer(), new OpenHtmlPdfRenderer(),
                 storage, templates, jobs, auditedJobStateService(transactionManager), tx, CLOCK);
 
-        when(registry.get("statement")).thenReturn(statement);
+        when(registry.get("statement", 1)).thenReturn(statement);
         ActiveTemplate template = new ActiveTemplate();
         template.setId(statement.templateVersionId());
         when(templates.getReferenceById(statement.templateVersionId())).thenReturn(template);
@@ -206,7 +206,7 @@ class DocumentGenerationServiceImplTest {
 
     @Test
     void unknownTemplateCreatesNoJob() {
-        when(registry.get("statement")).thenThrow(new ConfigNotFoundException("statement"));
+        when(registry.get("statement", 1)).thenThrow(new ConfigNotFoundException("statement", 1));
 
         assertThatThrownBy(() -> service.generate(request("samples/payload-complete.json"), REQUEST_ID))
                 .isInstanceOf(ConfigNotFoundException.class);
@@ -232,6 +232,7 @@ class DocumentGenerationServiceImplTest {
     private static GenerateDocumentRequestDTO request(String payloadFixture) {
         GenerateDocumentRequestDTO request = new GenerateDocumentRequestDTO();
         request.setTemplateId("statement");
+        request.setVersion(1);
         request.setChannel(Channel.MOBILE);
         request.setPayload(Fixtures.json(payloadFixture));
         return request;

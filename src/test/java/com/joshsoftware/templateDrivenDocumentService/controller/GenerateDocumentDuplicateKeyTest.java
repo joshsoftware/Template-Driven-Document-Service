@@ -33,12 +33,12 @@ class GenerateDocumentDuplicateKeyTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"channel\":\"MOBILE\",\"payload\":{\"a\":1}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"channel\":\"NET_BANKING\",\"payload\":{\"a\":1}}",
-            "{\"templateId\":\"statement\",\"templateId\":\"other\",\"channel\":\"MOBILE\",\"payload\":{\"a\":1}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"payload\":{\"a\":1},\"payload\":{\"b\":2}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"payload\":{\"a\":1,\"a\":2}}",
-            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"payload\":{\"x\":{\"a\":1,\"a\":2}}}"})
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"a\":1}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"channel\":\"NET_BANKING\",\"payload\":{\"a\":1}}",
+            "{\"templateId\":\"statement\",\"templateId\":\"other\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"a\":1}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"a\":1},\"payload\":{\"b\":2}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"a\":1,\"a\":2}}",
+            "{\"templateId\":\"statement\",\"channel\":\"MOBILE\",\"version\":1,\"payload\":{\"x\":{\"a\":1,\"a\":2}}}"})
     void duplicateKeyGivesInvalidRequest(String body) throws Exception {
         mockMvc.perform(post("/api/v1/generate-document").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
