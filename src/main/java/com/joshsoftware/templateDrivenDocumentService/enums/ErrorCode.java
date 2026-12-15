@@ -2,6 +2,7 @@ package com.joshsoftware.templateDrivenDocumentService.enums;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.exception.AppException;
@@ -12,6 +13,8 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid"),
+    // Builder upload (template fields or sample payload) breaks a rule; violations say which
+    INVALID_UPLOAD(HttpStatus.BAD_REQUEST, "Uploaded file is invalid"),
     CONFIG_NOT_FOUND(HttpStatus.NOT_FOUND, "No active template found for the document type"),
     PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Request body exceeds the allowed size"),
     DATA_CONTRACT_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT, "Payload does not match the data contract"),
@@ -54,6 +57,7 @@ public enum ErrorCode {
             case MappingException ignored -> MAPPING_ERROR;
             case InvalidDefinitionException ignored -> MAPPING_ERROR;
             case RenderException ignored -> RENDER_ERROR;
+            case UploadException ignored -> INVALID_UPLOAD;
             default -> INTERNAL_ERROR;
         };
     }
