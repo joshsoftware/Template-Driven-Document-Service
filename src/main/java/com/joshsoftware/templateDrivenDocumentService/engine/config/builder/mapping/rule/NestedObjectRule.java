@@ -19,40 +19,42 @@ public final class NestedObjectRule {
     private NestedObjectRule() {
     }
 
-    public static ObjectNode apply(TransformLevelBuilder builder, String name, List<FieldMappingPair> members,
-                                   String groupPath) {
-        List<FieldMappingPair> inner = FieldMappingPair.stripTemplate(members, name + ".");
-        String innerPrefix = groupPath + ".";
-        List<List<String>> parents = new ArrayList<>();
-        for (int i = 0; i < members.size(); i++) {
-            FieldMappingPair pair = members.get(i);
-            if (pair.isKeyword()) {
+    public static ObjectNode apply(TransformLevelBuilder levelBuilder, String objectFieldName,
+                                   List<FieldMappingPair> objectPairs, String objectPath) {
+        List<FieldMappingPair> fieldPairs = FieldMappingPair.stripTemplate(objectPairs, objectFieldName + ".");
+        String fieldPathPrefix = objectPath + ".";
+        List<List<String>> bankParentPaths = new ArrayList<>();
+        for (int index = 0; index < objectPairs.size(); index++) {
+            FieldMappingPair objectPair = objectPairs.get(index);
+            if (objectPair.isKeyword()) {
                 continue;
             }
-            int extraLists = builder.extraLists(pair, inner.get(i), innerPrefix);
+            int extraLists = levelBuilder.extraLists(objectPair, fieldPairs.get(index), fieldPathPrefix);
             // A bank list needs a filter to say which item
             if (extraLists > 0) {
-                throw violation(MappingGenerationViolationRule.LIST_NEEDS_FILTER, groupPath);
+                throw violation(MappingGenerationViolationRule.LIST_NEEDS_FILTER, objectPath);
             }
             if (extraLists < 0) {
-                throw violation(MappingGenerationViolationRule.LIST_COUNT_MISMATCH, pair.field());
+                throw violation(MappingGenerationViolationRule.LIST_COUNT_MISMATCH, objectPair.field());
             }
-            parents.add(PathUtils.parentSegments(pair.bank()));
+            bankParentPaths.add(PathUtils.parentSegments(objectPair.bank()));
         }
-        if (parents.isEmpty()) {
-            throw violation(MappingGenerationViolationRule.NO_BANK_SOURCE, groupPath);
+        if (bankParentPaths.isEmpty()) {
+            throw violation(MappingGenerationViolationRule.NO_BANK_SOURCE, objectPath);
         }
         // no shared bank object means the fields come from different parents
-        List<String> common = PathUtils.commonPrefix(parents);
-        if (common.isEmpty()) {
-            throw violation(MappingGenerationViolationRule.MIXED_BANK_PARENTS, groupPath);
+        List<String> sharedBankParent = PathUtils.commonPrefix(bankParentPaths);
+        if (sharedBankParent.isEmpty()) {
+            throw violation(MappingGenerationViolationRule.MIXED_BANK_PARENTS, objectPath);
         }
-        String from = String.join(".", common);
-        ObjectNode map = builder.build(FieldMappingPair.stripBank(inner, from + "."), innerPrefix);
-        return FromSelectMapWriter.of(from, Map.of(), map);
+        String bankObjectPath = String.join(".", sharedBankParent);
+        List<FieldMappingPair> fieldPairsInsideBankObject =
+                FieldMappingPair.stripBank(fieldPairs, bankObjectPath + ".");
+        ObjectNode objectMap = levelBuilder.build(fieldPairsInsideBankObject, fieldPathPrefix);
+        return FromSelectMapWriter.of(bankObjectPath, Map.of(), objectMap);
     }
 
-    private static MappingGenerationException violation(MappingGenerationViolationRule rule, String field) {
-        return MappingGenerationException.of(rule, field, field);
+    private static MappingGenerationException violation(MappingGenerationViolationRule rule, String templatePath) {
+        return MappingGenerationException.of(rule, templatePath, templatePath);
     }
 }
