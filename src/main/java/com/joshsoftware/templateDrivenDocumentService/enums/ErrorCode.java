@@ -2,6 +2,7 @@ package com.joshsoftware.templateDrivenDocumentService.enums;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.exception.AppException;
@@ -47,7 +48,8 @@ public enum ErrorCode {
     USER_CHANGED(HttpStatus.CONFLICT, "The admin user was changed by someone else"),
     LAST_USER_ADMIN(HttpStatus.CONFLICT, "The last active user admin cannot be removed"),
     INVALID_STATE_TRANSITION(HttpStatus.CONFLICT, "Action is not allowed in the current state"),
-    INVALID_UPLOAD(HttpStatus.BAD_REQUEST, "Uploaded template content is invalid"),
+    // Draft template parts, or builder template fields / sample payload, break a rule
+    INVALID_UPLOAD(HttpStatus.BAD_REQUEST, "Uploaded content is invalid"),
     TEMPLATE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "Template is incomplete or fails verification"),
     PREVIEW_FAILED(HttpStatus.UNPROCESSABLE_CONTENT, "Template preview could not be produced"),
 
@@ -80,6 +82,7 @@ public enum ErrorCode {
             case MappingException ignored -> MAPPING_ERROR;
             case InvalidDefinitionException ignored -> MAPPING_ERROR;
             case RenderException ignored -> RENDER_ERROR;
+            case UploadException ignored -> INVALID_UPLOAD;
             default -> INTERNAL_ERROR;
         };
     }
