@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.engine.config.check;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
 import com.joshsoftware.templateDrivenDocumentService.support.TestTemplateInliner;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,10 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 
 class TemplateCheckerTest {
 
@@ -197,14 +202,20 @@ class TemplateCheckerTest {
                 .containsExactly(Rule.SCRIPT, Rule.MAPPING_NOT_IN_CONTRACT);
     }
 
-    // What no single step sees: the generate path's own load still fails
+    // The full load is a safety net: every check it runs is also run by a step above, so no input reaches it today.
+    // A parser whose parse() alone fails stands in for a future rule only the generate path has.
     @Test
     void checkAllRunsTheGeneratePathLoad() {
-        List<CheckIssue> issues = CHECKER.checkAll("<html/>", json("{'transform':{}}"), json("{'fields':{}}"));
+        DocumentDefinitionParser parser = spy(new DocumentDefinitionParser(JSON));
+        doThrow(new InvalidDefinitionException("only the full load sees this"))
+                .when(parser).parse(any(), any(), anyInt(), any(), any(), any());
+
+        List<CheckIssue> issues = new TemplateChecker(parser, CLOCK).checkAll("<html/>",
+                json("{'transform':{'a':'A'}}"), json("{'fields':{'a':{'type':'string'}}}"));
 
         assertThat(issues).singleElement().satisfies(issue -> {
             assertThat(issue.rule()).isEqualTo(Rule.DEFINITION_INVALID);
-            assertThat(issue.message()).isEqualTo("contract: needs fields");
+            assertThat(issue.message()).isEqualTo("only the full load sees this");
         });
     }
 
