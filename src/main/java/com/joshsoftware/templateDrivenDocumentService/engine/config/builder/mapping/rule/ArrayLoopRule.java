@@ -16,37 +16,40 @@ public final class ArrayLoopRule {
     private ArrayLoopRule() {
     }
 
-    public static ObjectNode apply(TransformLevelBuilder builder, String name, List<FieldMappingPair> members,
-                                   String groupPath) {
-        List<FieldMappingPair> inner = FieldMappingPair.stripTemplate(members, name + PathUtils.LIST + ".");
-        String innerPrefix = groupPath + PathUtils.LIST + ".";
-        String from = null;
-        for (int i = 0; i < members.size(); i++) {
-            FieldMappingPair pair = members.get(i);
-            if (pair.isKeyword()) {
+    public static ObjectNode apply(TransformLevelBuilder levelBuilder, String loopFieldName,
+                                   List<FieldMappingPair> loopPairs, String loopPath) {
+        List<FieldMappingPair> itemPairs =
+                FieldMappingPair.stripTemplate(loopPairs, loopFieldName + PathUtils.LIST + ".");
+        String itemPathPrefix = loopPath + PathUtils.LIST + ".";
+        String bankArrayPath = null;
+        for (int index = 0; index < loopPairs.size(); index++) {
+            FieldMappingPair loopPair = loopPairs.get(index);
+            if (loopPair.isKeyword()) {
                 continue;
             }
             //a loop field must come from inside the loop's bank array
-            if (PathUtils.lists(pair.bank()) == 0) {
-                throw violation(MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, pair.field());
+            if (PathUtils.lists(loopPair.bank()) == 0) {
+                throw violation(MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, loopPair.field());
             }
-            if (builder.extraLists(pair, inner.get(i), innerPrefix) != 1) {
-                throw violation(MappingGenerationViolationRule.LIST_COUNT_MISMATCH, pair.field());
+            if (levelBuilder.extraLists(loopPair, itemPairs.get(index), itemPathPrefix) != 1) {
+                throw violation(MappingGenerationViolationRule.LIST_COUNT_MISMATCH, loopPair.field());
             }
-            String pairFrom = PathUtils.beforeFirstList(pair.bank());
-            if (from != null && !from.equals(pairFrom)) {
-                throw violation(MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, pair.field());
+            String pairBankArrayPath = PathUtils.beforeFirstList(loopPair.bank());
+            if (bankArrayPath != null && !bankArrayPath.equals(pairBankArrayPath)) {
+                throw violation(MappingGenerationViolationRule.LOOP_FIELD_OUTSIDE_ARRAY, loopPair.field());
             }
-            from = pairFrom;
+            bankArrayPath = pairBankArrayPath;
         }
-        if (from == null) {
-            throw violation(MappingGenerationViolationRule.NO_BANK_SOURCE, groupPath);
+        if (bankArrayPath == null) {
+            throw violation(MappingGenerationViolationRule.NO_BANK_SOURCE, loopPath);
         }
-        ObjectNode map = builder.build(FieldMappingPair.stripBank(inner, from + PathUtils.LIST + "."), innerPrefix);
-        return FromSelectMapWriter.of(from, null, map);
+        List<FieldMappingPair> itemPairsInsideBankArray =
+                FieldMappingPair.stripBank(itemPairs, bankArrayPath + PathUtils.LIST + ".");
+        ObjectNode itemMap = levelBuilder.build(itemPairsInsideBankArray, itemPathPrefix);
+        return FromSelectMapWriter.of(bankArrayPath, null, itemMap);
     }
 
-    private static MappingGenerationException violation(MappingGenerationViolationRule rule, String field) {
-        return MappingGenerationException.of(rule, field, field);
+    private static MappingGenerationException violation(MappingGenerationViolationRule rule, String templatePath) {
+        return MappingGenerationException.of(rule, templatePath, templatePath);
     }
 }
