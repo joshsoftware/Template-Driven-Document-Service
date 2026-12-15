@@ -6,9 +6,9 @@ import tools.jackson.databind.node.ObjectNode;
 import java.util.Map;
 
 // Writes the engine's {from, select, map} form; no select gives a list, a select gives one object
-public final class MappingForm {
+public final class FromSelectMapWriter {
 
-    private MappingForm() {
+    private FromSelectMapWriter() {
     }
 
     public static ObjectNode of(String from, Map<String, String> select, ObjectNode map) {

@@ -6,13 +6,13 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 // Path helpers for template and bank paths: segments joined by '.', inner segments may end in []
-public final class PathLists {
+public final class PathUtils {
 
     public static final String LIST = "[]";
     // The last segment is never a list
     private static final Pattern FIELD_PATH = Pattern.compile("([^.\\[\\]\\s]+(\\[])?\\.)*[^.\\[\\]\\s]+");
 
-    private PathLists() {
+    private PathUtils() {
     }
 
     public static boolean isFieldPath(String path) {
