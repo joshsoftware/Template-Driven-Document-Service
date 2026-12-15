@@ -1,0 +1,34 @@
+{
+  "customerName": "",
+  "address": {
+    "lines": [],
+    "city": "",
+    "state": "",
+    "pinCode": "",
+    "country": ""
+  },
+  "statementDate": "",
+  "accountNumber": "",
+  "accountType": "",
+  "branchDetails": "",
+  "customerId": "",
+  "ifsc": "",
+  "micrCode": "",
+  "periodFrom": "",
+  "periodTo": "",
+  "generatedAt": "",
+  "transactions": [
+    {
+      "transactionDate": "",
+      "valueDate": "",
+      "description": "",
+      "amount": "",
+      "drCr": "",
+      "balance": ""
+    }
+  ],
+  "openingBalance": "",
+  "totalCredits": "",
+  "totalDebits": "",
+  "closingBalance": ""
+}
