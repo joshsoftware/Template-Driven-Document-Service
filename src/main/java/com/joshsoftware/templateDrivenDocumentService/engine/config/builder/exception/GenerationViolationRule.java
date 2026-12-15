@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception;
 
 // Why pairs could not become mapping.json; each message names paths only, never values
 public enum GenerationViolationRule {

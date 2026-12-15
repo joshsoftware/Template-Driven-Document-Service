@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
 import lombok.Getter;
@@ -15,5 +15,10 @@ public class MappingGenerationException extends EngineException {
         super(message);
         this.rule = rule;
         this.field = field;
+    }
+
+    // Message built from the rule's template
+    public static MappingGenerationException of(GenerationViolationRule rule, String field, Object... args) {
+        return new MappingGenerationException(rule, field, rule.message(args));
     }
 }
