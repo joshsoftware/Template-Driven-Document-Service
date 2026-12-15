@@ -50,7 +50,7 @@ public class DocumentJob {
             nullable = false,
             updatable = false,
             foreignKey = @ForeignKey(name = "fk_document_jobs_template_version_id"))
-    private Template template;
+    private ActiveTemplate template;
 
     @Column(length = 20)
     private String channel;

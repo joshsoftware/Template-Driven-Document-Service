@@ -14,7 +14,7 @@ import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.Op
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.ThymeleafTemplateRenderer;
 import com.joshsoftware.templateDrivenDocumentService.entity.AuditLog;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
-import com.joshsoftware.templateDrivenDocumentService.entity.Template;
+import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.enums.AuditAction;
 import com.joshsoftware.templateDrivenDocumentService.enums.AuditOutcome;
 import com.joshsoftware.templateDrivenDocumentService.enums.Channel;
@@ -23,7 +23,7 @@ import com.joshsoftware.templateDrivenDocumentService.exception.ConfigNotFoundEx
 import com.joshsoftware.templateDrivenDocumentService.exception.StorageException;
 import com.joshsoftware.templateDrivenDocumentService.repository.AuditLogRepository;
 import com.joshsoftware.templateDrivenDocumentService.repository.DocumentJobRepository;
-import com.joshsoftware.templateDrivenDocumentService.repository.TemplateRepository;
+import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentJobStateService;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentStorageService;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
@@ -69,7 +69,7 @@ class DocumentGenerationServiceImplTest {
     private final DocumentDefinition statement = StatementDefinition.load();
     private final DocumentDefinitionRegistry registry = mock(DocumentDefinitionRegistry.class);
     private final DocumentStorageService storage = mock(DocumentStorageService.class);
-    private final TemplateRepository templates = mock(TemplateRepository.class);
+    private final ActiveTemplateRepository templates = mock(ActiveTemplateRepository.class);
     private final DocumentJobRepository jobs = mock(DocumentJobRepository.class);
     private final AuditLogRepository audits = mock(AuditLogRepository.class);
 
@@ -89,7 +89,7 @@ class DocumentGenerationServiceImplTest {
                 storage, templates, jobs, auditedJobStateService(transactionManager), tx, CLOCK);
 
         when(registry.get("statement")).thenReturn(statement);
-        Template template = new Template();
+        ActiveTemplate template = new ActiveTemplate();
         template.setId(statement.templateVersionId());
         when(templates.getReferenceById(statement.templateVersionId())).thenReturn(template);
         when(jobs.save(any(DocumentJob.class))).thenAnswer(inv -> {

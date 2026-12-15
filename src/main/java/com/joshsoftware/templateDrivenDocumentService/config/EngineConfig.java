@@ -12,7 +12,7 @@ import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.Op
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.PdfRenderer;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.TemplateRenderer;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.ThymeleafTemplateRenderer;
-import com.joshsoftware.templateDrivenDocumentService.repository.TemplateRepository;
+import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.service.impl.DbDocumentDefinitionRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -41,9 +41,9 @@ public class EngineConfig {
 
     // Reads the ACTIVE template row and parses it on every call (no cache in Stage 1)
     @Bean
-    public DocumentDefinitionRegistry documentDefinitionRegistry(TemplateRepository templateRepository,
+    public DocumentDefinitionRegistry documentDefinitionRegistry(ActiveTemplateRepository activeTemplateRepository,
                                                                  DocumentDefinitionParser parser) {
-        return new DbDocumentDefinitionRegistry(templateRepository, parser);
+        return new DbDocumentDefinitionRegistry(activeTemplateRepository, parser);
     }
 
     @Bean

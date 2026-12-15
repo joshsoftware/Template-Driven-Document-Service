@@ -1,10 +1,10 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.dto.StoredFileRef;
+import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
-import com.joshsoftware.templateDrivenDocumentService.entity.Template;
+import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus;
 import com.joshsoftware.templateDrivenDocumentService.enums.JobStatus;
-import com.joshsoftware.templateDrivenDocumentService.enums.TemplateStatus;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentCleanupScheduler;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentJobStateService;
@@ -43,7 +43,7 @@ class DocumentJobRepositoryCleanupTest {
     @Autowired
     private DocumentJobRepository jobs;
     @Autowired
-    private TemplateRepository templates;
+    private ActiveTemplateRepository templates;
     @Autowired
     private DocumentJobStateService jobStateService;
     @Autowired
@@ -52,19 +52,22 @@ class DocumentJobRepositoryCleanupTest {
     private JdbcTemplate jdbc;
 
     private final LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS);
-    private Template template;
+    private ActiveTemplate template;
 
     @BeforeEach
     void setUp() {
         // Push rows already in the DB out of this test's way (rolled back with the test)
         jdbc.update("UPDATE document_jobs SET storage_path = NULL WHERE status IN ('EXPIRED', 'FAILED')");
 
-        template = new Template();
-        template.setTemplateId("cleanup-test-" + UUID.randomUUID());
-        template.setName("Cleanup test");
+        template = new ActiveTemplate();
+        template.setTemplateId("cleanupTest" + UUID.randomUUID().toString().replace("-", ""));
+        template.setDescription("Cleanup test");
         template.setVersion(1);
-        template.setStatus(TemplateStatus.DRAFT);
-        template.setCreatedAt(now);
+        template.setStatus(ActiveTemplateStatus.ACTIVE);
+        template.setTemplateHtml("<html/>");
+        template.setMappingJson("{}");
+        template.setContractJson("{}");
+        template.setCreatedAt(now.atOffset(ZoneOffset.UTC));
         templates.saveAndFlush(template);
     }
 

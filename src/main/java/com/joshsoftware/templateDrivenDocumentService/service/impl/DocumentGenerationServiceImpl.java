@@ -12,8 +12,8 @@ import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.Te
 import com.joshsoftware.templateDrivenDocumentService.entity.DocumentJob;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
 import com.joshsoftware.templateDrivenDocumentService.enums.JobStatus;
+import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.repository.DocumentJobRepository;
-import com.joshsoftware.templateDrivenDocumentService.repository.TemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentGenerationService;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentJobStateService;
 import com.joshsoftware.templateDrivenDocumentService.service.DocumentStorageService;
@@ -53,7 +53,7 @@ public class DocumentGenerationServiceImpl implements DocumentGenerationService 
     private final TemplateRenderer templateRenderer;
     private final PdfRenderer pdfRenderer;
     private final DocumentStorageService storageService;
-    private final TemplateRepository templateRepository;
+    private final ActiveTemplateRepository activeTemplateRepository;
     private final DocumentJobRepository documentJobRepository;
     private final DocumentJobStateService jobStateService;
     private final TransactionTemplate transactionTemplate;
@@ -105,7 +105,7 @@ public class DocumentGenerationServiceImpl implements DocumentGenerationService 
         job.setStatus(JobStatus.PROCESSING);
         job.setCreatedAt(now());
         transactionTemplate.executeWithoutResult(status -> {
-            job.setTemplate(templateRepository.getReferenceById(definition.templateVersionId()));
+            job.setTemplate(activeTemplateRepository.getReferenceById(definition.templateVersionId()));
             documentJobRepository.save(job);
         });
         return job.getId();
