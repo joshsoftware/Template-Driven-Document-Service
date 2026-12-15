@@ -25,8 +25,7 @@ public class DbDocumentDefinitionRegistry implements DocumentDefinitionRegistry 
     // InvalidDefinitionException (500) when its stored config is broken
     @Override
     public DocumentDefinition get(String templateId, int version) {
-        ActiveTemplate template = activeTemplateRepository.findByTemplateIdAndVersion(templateId, version)
-                .filter(t -> t.getStatus() == ActiveTemplateStatus.ACTIVE)
+        ActiveTemplate template = activeTemplateRepository.findByTemplateIdAndVersion(templateId, version, ActiveTemplateStatus.ACTIVE)
                 .orElseThrow(() -> new ConfigNotFoundException(templateId, version));
         DocumentDefinition definition = parser.parse(template.getId(), template.getTemplateId(),
                 template.getVersion(), template.getTemplateHtml(), template.getContractJson(),

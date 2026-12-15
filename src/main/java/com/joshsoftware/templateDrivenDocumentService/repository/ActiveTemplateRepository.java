@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
+import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,10 +13,15 @@ import java.util.UUID;
 public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, UUID> {
 
     // (template_id, version) is unique
-    Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version);
+    Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version, ActiveTemplateStatus status);
 
     // Highest published version of the template, or 0 when it has none
-    @Query("select coalesce(max(t.version), 0) from ActiveTemplate t where t.templateId = :templateId")
-    int findMaxVersion(@Param("templateId") String templateId);
+    @Query("""
+        select coalesce(max(t.version), 0)
+        from ActiveTemplate t
+        where t.templateId = :templateId
+        and t.status = :status
+        """)
+    int findMaxVersion(@Param("templateId") String templateId, @Param("status") ActiveTemplateStatus status);
 
 }
