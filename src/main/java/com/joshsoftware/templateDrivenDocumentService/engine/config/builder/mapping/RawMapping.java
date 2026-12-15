@@ -1,4 +1,4 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

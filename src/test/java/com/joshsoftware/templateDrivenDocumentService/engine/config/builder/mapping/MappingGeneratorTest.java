@@ -1,6 +1,8 @@
-package com.joshsoftware.templateDrivenDocumentService.engine.config.builder;
+package com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.GenerationViolationRule;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
