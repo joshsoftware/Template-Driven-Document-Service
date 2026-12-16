@@ -6,6 +6,7 @@ import com.joshsoftware.templateDrivenDocumentService.dto.ViolationDTO;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
@@ -53,6 +54,15 @@ public class GlobalExceptionHandler {
         log.debug("[GlobalExceptionHandler#handleUpload] causeType={}", causeType(ex));
         ViolationDTO violation = new ViolationDTO(ex.getField(), ex.getRule().name(), ex.getMessage());
         return build(ErrorCode.INVALID_UPLOAD, List.of(violation));
+    }
+
+    // Builder field mapping cannot become mapping.json. Returns 400 with the rule, the field and a plain message.
+    @ExceptionHandler(MappingGenerationException.class)
+    public ResponseEntity<ErrorResponse> handleMappingGeneration(MappingGenerationException ex) {
+        log.warn("[GlobalExceptionHandler#handleMappingGeneration] errorCode={} rule={} field={}",
+                ErrorCode.INVALID_MAPPING, ex.getRule(), ex.getField());
+        ViolationDTO violation = new ViolationDTO(ex.getField(), ex.getRule().name(), ex.getMessage());
+        return build(ErrorCode.INVALID_MAPPING, List.of(violation));
     }
 
     // Template config or mapping is broken, or PDF rendering failed. Returns 500.
