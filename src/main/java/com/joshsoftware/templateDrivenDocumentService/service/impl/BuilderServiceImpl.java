@@ -1,8 +1,12 @@
 package com.joshsoftware.templateDrivenDocumentService.service.impl;
 
 import com.joshsoftware.templateDrivenDocumentService.config.BuilderProperties;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.GenerateMappingResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.ParseResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.UploadFieldDTO;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping.MappingGenerator;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping.RawMapping;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.StructureReader;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadSource;
@@ -11,6 +15,7 @@ import com.joshsoftware.templateDrivenDocumentService.service.BuilderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.unit.DataSize;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -21,6 +26,7 @@ import java.util.List;
 public class BuilderServiceImpl implements BuilderService {
 
     private final BuilderProperties builderProperties;
+    private final DocumentDefinitionParser documentDefinitionParser;
 
     @Override
     public ParseResponseDTO parse(UploadSource source, String body) {
@@ -29,6 +35,14 @@ public class BuilderServiceImpl implements BuilderService {
                 .map(field -> new UploadFieldDTO(field.path(), field.fieldType(), field.sample()))
                 .toList();
         return new ParseResponseDTO(fields);
+    }
+
+    // Loaded once through the engine's parser, so a mapping the engine can't run is never handed back
+    @Override
+    public GenerateMappingResponseDTO generate(RawMapping raw) {
+        ObjectNode mapping = MappingGenerator.generate(raw);
+        documentDefinitionParser.parseMapping(mapping.toString());
+        return new GenerateMappingResponseDTO(mapping);
     }
 
     private void checkSize(String body) {

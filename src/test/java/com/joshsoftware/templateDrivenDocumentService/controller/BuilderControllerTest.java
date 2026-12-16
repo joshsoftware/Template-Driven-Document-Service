@@ -1,6 +1,7 @@
 package com.joshsoftware.templateDrivenDocumentService.controller;
 
 import com.joshsoftware.templateDrivenDocumentService.config.BuilderConfig;
+import com.joshsoftware.templateDrivenDocumentService.engine.common.definition.DocumentDefinitionParser;
 import com.joshsoftware.templateDrivenDocumentService.exception.handler.GlobalExceptionHandler;
 import com.joshsoftware.templateDrivenDocumentService.service.impl.BuilderServiceImpl;
 import com.joshsoftware.templateDrivenDocumentService.util.filter.RequestIdFilter;
@@ -8,12 +9,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,9 +30,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // Real service and reader behind the endpoint; nothing touches the database
 @WebMvcTest(BuilderController.class)
-@Import({GlobalExceptionHandler.class, RequestIdFilter.class, BuilderServiceImpl.class, BuilderConfig.class})
+@Import({GlobalExceptionHandler.class, RequestIdFilter.class, BuilderServiceImpl.class, BuilderConfig.class,
+        BuilderControllerTest.ParserConfig.class})
 @TestPropertySource(properties = "tdds.builder.max-upload-size=1KB")
 class BuilderControllerTest {
+
+    // Only the parser from EngineConfig; the rest of it needs the database
+    @TestConfiguration
+    static class ParserConfig {
+        @Bean
+        DocumentDefinitionParser documentDefinitionParser(JsonMapper jsonMapper) {
+            return new DocumentDefinitionParser(jsonMapper);
+        }
+    }
 
     private static final String PARSE_URL = "/api/v1/builder/parse";
 

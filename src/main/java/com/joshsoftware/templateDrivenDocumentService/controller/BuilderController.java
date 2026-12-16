@@ -1,7 +1,10 @@
 package com.joshsoftware.templateDrivenDocumentService.controller;
 
 import com.joshsoftware.templateDrivenDocumentService.dto.ApiResponse;
+import com.joshsoftware.templateDrivenDocumentService.dto.request.GenerateMappingRequestDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.GenerateMappingResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.ParseResponseDTO;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.mapping.RawMapping;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.structure.UploadSource;
 import com.joshsoftware.templateDrivenDocumentService.service.BuilderService;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 
-// Mapping builder API. The body is read as raw text so StructureReader can catch duplicate keys
+// Mapping builder API. Uploads are read as raw text so StructureReader can catch duplicate keys
 // and name the broken key; errors go to GlobalExceptionHandler.
 @Slf4j
 @RestController
@@ -25,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 public class BuilderController {
 
     private static final String UPLOAD_PARSED_MESSAGE = "Upload parsed";
+    private static final String MAPPING_GENERATED_MESSAGE = "Mapping generated";
 
     private final BuilderService builderService;
 
@@ -42,5 +46,20 @@ public class BuilderController {
         log.info("[BuilderController#parse] end source={} fields={} durationMs={}",
                 source, response.getFields().size(), System.currentTimeMillis() - start);
         return ResponseEntity.ok(ApiResponse.success(UPLOAD_PARSED_MESSAGE, response));
+    }
+
+    // The designer's picks -> mapping.json; a pick mapping.json cannot express gives 400 INVALID_MAPPING
+    @PostMapping(value = "/generate", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<GenerateMappingResponseDTO>> generate(@RequestBody GenerateMappingRequestDTO request) {
+        long start = System.currentTimeMillis();
+        RawMapping raw = request.toRawMapping();
+        // Counts only: paths are design data, kept out of the logs like the uploads
+        log.info("[BuilderController#generate] start fields={} filters={}", raw.fields().size(), raw.filters().size());
+
+        GenerateMappingResponseDTO response = builderService.generate(raw);
+
+        log.info("[BuilderController#generate] end fields={} durationMs={}",
+                raw.fields().size(), System.currentTimeMillis() - start);
+        return ResponseEntity.ok(ApiResponse.success(MAPPING_GENERATED_MESSAGE, response));
     }
 }
