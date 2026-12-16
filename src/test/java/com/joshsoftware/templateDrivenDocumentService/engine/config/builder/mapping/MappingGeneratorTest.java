@@ -175,6 +175,39 @@ class MappingGeneratorTest {
         assertLoads(mapping);
     }
 
+    // The engine can't print TODAY or NOW without its pattern, so the generator asks for it, even inside a loop
+    @ParameterizedTest
+    @MethodSource("keywordsWithoutTheirDateFormat")
+    void refusesKeywordWithoutItsDateFormat(Map<String, String> dateFormats, Map<String, String> fields,
+                                            String field, String message) {
+        assertThatThrownBy(() -> MappingGenerator.generate(new RawMapping(dateFormats, null, fields)))
+                .isInstanceOfSatisfying(MappingGenerationException.class, e -> {
+                    assertThat(e.getRule()).isEqualTo(MappingGenerationViolationRule.MISSING_DATE_FORMAT);
+                    assertThat(e.getField()).isEqualTo(field);
+                    assertThat(e.getMessage()).isEqualTo(message);
+                });
+    }
+
+    static Stream<Arguments> keywordsWithoutTheirDateFormat() {
+        return Stream.of(
+                arguments(null, Map.of("statementDate", "TODAY"),
+                        "statementDate", "statementDate uses TODAY; add dateFormats.date"),
+                arguments(Map.of("date", "yyyyMMdd"), fields("statementDate", "TODAY", "generatedAt", "NOW"),
+                        "generatedAt", "generatedAt uses NOW; add dateFormats.datetime"),
+                arguments(Map.of("datetime", "yyyy-MM-dd'T'HH:mm:ss"),
+                        fields("transactions[].amount", "Txns[].Amt", "transactions[].postedOn", "TODAY"),
+                        "transactions[].postedOn", "transactions[].postedOn uses TODAY; add dateFormats.date"));
+    }
+
+    // EMPTY needs no pattern
+    @Test
+    void emptyNeedsNoDateFormat() {
+        JsonNode mapping = MappingGenerator.generate(new RawMapping(null, null, Map.of("remarks", "EMPTY")));
+
+        assertThat(mapping.get("transform").get("remarks").isNull()).isTrue();
+        assertLoads(mapping);
+    }
+
     @ParameterizedTest
     @MethodSource("unsupportedPairs")
     void refusesPairsMappingJsonCannotExpress(Map<String, String> fields, Map<String, Map<String, String>> filters,
