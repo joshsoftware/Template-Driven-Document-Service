@@ -30,6 +30,7 @@ public final class MappingGenerator {
                         filterPath, filterPath);
             }
         }
+        checkDateFormats(raw);
 
         ObjectNode mapping = JsonNodeFactory.instance.objectNode();
         if (!raw.dateFormats().isEmpty()) {
@@ -38,5 +39,16 @@ public final class MappingGenerator {
         }
         mapping.set("transform", transform);
         return mapping;
+    }
+
+    // The engine refuses system.today() without dateFormats.date and system.now() without dateFormats.datetime
+    private static void checkDateFormats(RawMapping raw) {
+        raw.fields().forEach((templatePath, value) -> MappingKeyword.find(value)
+                .ifPresent(keyword -> keyword.dateFormatKey()
+                        .filter(key -> !raw.dateFormats().containsKey(key))
+                        .ifPresent(key -> {
+                            throw MappingGenerationException.of(MappingGenerationViolationRule.MISSING_DATE_FORMAT,
+                                    templatePath, templatePath, keyword.name(), key);
+                        })));
     }
 }

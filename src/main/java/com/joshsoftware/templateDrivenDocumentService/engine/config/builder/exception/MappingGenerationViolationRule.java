@@ -15,7 +15,8 @@ public enum MappingGenerationViolationRule {
     MIXED_BANK_PARENTS("Fields of %s come from different bank objects; not supported in phase 1"),
     LIST_NEEDS_FILTER("Object %s reads from a bank list; add a filter to choose the item"),
     FILTER_ON_NON_LIST("Filter on %s needs its fields to come from a bank list"),
-    UNUSED_FILTER("Filter %s matches no template object");
+    UNUSED_FILTER("Filter %s matches no template object"),
+    MISSING_DATE_FORMAT("%s uses %s; add dateFormats.%s");
 
     private final String template;
 
