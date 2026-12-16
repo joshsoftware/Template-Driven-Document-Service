@@ -2,6 +2,7 @@ package com.joshsoftware.templateDrivenDocumentService.enums;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
@@ -13,6 +14,8 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid"),
+    // Builder field mapping cannot be turned into mapping.json; the violation names the rule and field
+    INVALID_MAPPING(HttpStatus.BAD_REQUEST, "Field mapping cannot be turned into mapping.json"),
     CONFIG_NOT_FOUND(HttpStatus.NOT_FOUND, "No active template for the template id and version"),
     PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Request body exceeds the allowed size"),
     DATA_CONTRACT_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT, "Payload does not match the data contract"),
@@ -83,6 +86,7 @@ public enum ErrorCode {
             case InvalidDefinitionException ignored -> MAPPING_ERROR;
             case RenderException ignored -> RENDER_ERROR;
             case UploadException ignored -> INVALID_UPLOAD;
+            case MappingGenerationException ignored -> INVALID_MAPPING;
             default -> INTERNAL_ERROR;
         };
     }
