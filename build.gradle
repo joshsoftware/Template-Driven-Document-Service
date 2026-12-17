@@ -33,6 +33,12 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	// @Audit aspect
 	implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+	// Admin login: BCrypt password hashes only (not the Spring Security web filter chain)
+	implementation 'org.springframework.security:spring-security-crypto'
+	// Admin login: signed access tokens (HS256). Gson serializer: the app is on Jackson 3, jjwt-jackson needs Jackson 2
+	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-gson:0.13.0'
 	implementation 'org.thymeleaf:thymeleaf'
 	implementation 'io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.1.110'
 	implementation platform('software.amazon.awssdk:bom:2.59.8')

@@ -22,6 +22,10 @@ logging:
     com.joshsoftware.templateDrivenDocumentService: DEBUG
 
 tdds:
+  admin:
+    jwt:
+      # Without TDDS_ADMIN_JWT_SECRET, sign with a random key made at startup (tokens end on restart)
+      allow-generated-secret: true
   storage:
     s3:
       # Local MinIO (docker). Path-style because MinIO does not serve bucket-name subdomains.
