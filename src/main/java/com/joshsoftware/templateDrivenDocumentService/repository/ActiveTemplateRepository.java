@@ -24,4 +24,13 @@ public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, 
         """)
     int findMaxVersion(@Param("templateId") String templateId, @Param("status") ActiveTemplateStatus status);
 
+    // Highest version of the template whatever its status, or 0 when it has none.
+    // Publishing numbers the next version from this, since (template_id, version) is unique across statuses.
+    @Query("""
+        select coalesce(max(t.version), 0)
+        from ActiveTemplate t
+        where t.templateId = :templateId
+        """)
+    int findHighestVersion(@Param("templateId") String templateId);
+
 }
