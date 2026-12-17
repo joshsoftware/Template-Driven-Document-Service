@@ -26,7 +26,14 @@ public enum ErrorCode {
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred"),
 
     // Template admin (Template Admin LLD v2 §5.2)
-    ADMIN_USER_REQUIRED(HttpStatus.UNAUTHORIZED, "Admin user is required"),
+    ADMIN_USER_REQUIRED(HttpStatus.UNAUTHORIZED, "An admin access token is required"),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "Access token is invalid, expired or revoked"),
+    // Unknown email, wrong password, locked out, disabled or no password set: one answer, so emails can't be probed
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Email or password is incorrect"),
+    PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "Password must be changed before continuing"),
+    CURRENT_PASSWORD_INCORRECT(HttpStatus.BAD_REQUEST, "Current password is incorrect"),
+    WEAK_PASSWORD(HttpStatus.BAD_REQUEST, "Password does not meet the password rules"),
+    EMAIL_EXISTS(HttpStatus.CONFLICT, "An admin user with this email already exists"),
     ADMIN_USER_NOT_ALLOWED(HttpStatus.FORBIDDEN, "Admin user is not registered or is disabled"),
     ROLE_REQUIRED(HttpStatus.FORBIDDEN, "Admin user does not have the role for this action"),
     SELF_REVIEW(HttpStatus.FORBIDDEN, "A draft cannot be reviewed by its creator, submitter or last editor"),

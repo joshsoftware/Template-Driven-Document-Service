@@ -22,6 +22,10 @@ logging:
     com.joshsoftware.templateDrivenDocumentService: INFO
 
 tdds:
+  admin:
+    jwt:
+      # Required: no default, so the app does not start without it
+      secret: ${TDDS_ADMIN_JWT_SECRET}
   storage:
     s3:
       # AWS S3. No endpoint and no keys: credentials come from the IAM role via the default provider chain.

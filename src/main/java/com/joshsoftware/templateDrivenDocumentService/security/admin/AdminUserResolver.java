@@ -1,46 +1,46 @@
 package com.joshsoftware.templateDrivenDocumentService.security.admin;
 
-import com.joshsoftware.templateDrivenDocumentService.config.AdminProperties;
 import com.joshsoftware.templateDrivenDocumentService.constants.AdminConstants;
 import com.joshsoftware.templateDrivenDocumentService.entity.AdminUser;
 import com.joshsoftware.templateDrivenDocumentService.exception.AdminUserNotAllowedException;
 import com.joshsoftware.templateDrivenDocumentService.exception.AdminUserRequiredException;
+import com.joshsoftware.templateDrivenDocumentService.exception.InvalidTokenException;
 import com.joshsoftware.templateDrivenDocumentService.repository.AdminUserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
-import java.util.regex.Pattern;
-
-// Who is calling (Template Admin LLD v2 §1.4, §1.5): the trusted header set by the admin ingress,
-// looked up in admin_users on every request. No cache, so disabling a user or removing a role
-// takes effect on their next request.
-@Slf4j
+// Who is calling: the access token from POST /auth/login, sent as "Authorization: Bearer <token>".
+// The user is looked up in admin_users on every request, with no cache: disabling a user, removing a role,
+// or changing / resetting a password (which raises token_version) takes effect on their next request.
 @Component
 @RequiredArgsConstructor
 public class AdminUserResolver {
 
-    private static final Pattern USERNAME = Pattern.compile(AdminConstants.USERNAME_PATTERN);
-
-    private final AdminProperties properties;
+    private final JwtTokenProvider tokenProvider;
     private final AdminUserRepository adminUserRepository;
 
-    // 401 ADMIN_USER_REQUIRED without the header; 403 ADMIN_USER_NOT_ALLOWED for an unknown or DISABLED user
+    // 401 ADMIN_USER_REQUIRED without a token, 401 INVALID_TOKEN for a bad, expired or revoked one,
+    // 403 ADMIN_USER_NOT_ALLOWED for a user who is gone or DISABLED
     public AdminPrincipal resolve(HttpServletRequest request) {
-        String header = properties.userHeader();
-        String raw = request.getHeader(header);
-        if (raw == null || raw.isBlank()) {
-            throw new AdminUserRequiredException(header);
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (header == null || header.isBlank()) {
+            throw new AdminUserRequiredException("no Authorization header");
         }
-        String username = raw.strip();
-        if (!USERNAME.matcher(username).matches()) {
-            // Not a username we could have registered; don't echo it into the logs
-            throw new AdminUserNotAllowedException("<invalid, length=" + username.length() + ">");
+        String prefix = AdminConstants.BEARER_PREFIX;
+        if (!header.regionMatches(true, 0, prefix, 0, prefix.length())) {
+            throw new InvalidTokenException("not a Bearer token");
         }
-        AdminUser user = adminUserRepository.findByUsername(username)
+        TokenClaims claims = tokenProvider.verify(header.substring(prefix.length()).strip())
+                .orElseThrow(() -> new InvalidTokenException("malformed, forged or expired"));
+        AdminUser user = adminUserRepository.findByUsername(claims.username())
                 .filter(AdminUser::isActive)
-                .orElseThrow(() -> new AdminUserNotAllowedException(username));
-        return new AdminPrincipal(user.getUsername(), user.getDisplayName(), user.getRoles());
+                .orElseThrow(() -> new AdminUserNotAllowedException(claims.username()));
+        if (user.getTokenVersion() != claims.tokenVersion()) {
+            throw new InvalidTokenException("revoked username=" + user.getUsername());
+        }
+        return new AdminPrincipal(user.getUsername(), user.getDisplayName(), user.getEmail(), user.getRoles(),
+                user.isPasswordChangeRequired());
     }
 }

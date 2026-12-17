@@ -1,5 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminRole;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminUserStatus;
 import jakarta.persistence.CollectionTable;
@@ -76,6 +77,32 @@ public class AdminUser {
     private OffsetDateTime updatedAt;
 
     private OffsetDateTime disabledAt;
+
+    // Login name, lower case; null until a USER_ADMIN sets one
+    @Column(length = 254)
+    private String email;
+
+    // BCrypt hash only. Never serialised or logged (the entity is never returned by the API either)
+    @JsonIgnore
+    @Column(length = 100)
+    private String passwordHash;
+
+    // True after a USER_ADMIN (or the bootstrap) set the password: the user must change it first
+    @Column(nullable = false)
+    private boolean passwordChangeRequired;
+
+    private OffsetDateTime passwordChangedAt;
+
+    // Carried in every access token; raising it revokes all of this user's tokens
+    @Column(nullable = false)
+    private int tokenVersion;
+
+    @Column(nullable = false)
+    private int failedLoginCount;
+
+    private OffsetDateTime lockedUntil;
+
+    private OffsetDateTime lastLoginAt;
 
     @Version
     @Column(nullable = false)

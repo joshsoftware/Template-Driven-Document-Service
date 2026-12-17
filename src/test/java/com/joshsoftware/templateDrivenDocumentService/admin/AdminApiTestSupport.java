@@ -4,13 +4,18 @@ import com.joshsoftware.templateDrivenDocumentService.entity.AdminUser;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminRole;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminUserStatus;
 import com.joshsoftware.templateDrivenDocumentService.repository.AdminUserRepository;
+import com.joshsoftware.templateDrivenDocumentService.security.admin.AdminPasswordHasher;
+import com.joshsoftware.templateDrivenDocumentService.security.admin.JwtTokenProvider;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
 import com.joshsoftware.templateDrivenDocumentService.support.TestTemplateInliner;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,6 +30,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.time.OffsetDateTime;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 abstract class AdminApiTestSupport {
 
     static final String ADMIN = "/api/v1/admin";
-    static final String USER_HEADER = "X-Admin-User";
+    static final String LOGIN = ADMIN + "/auth/login";
 
     static final String HTML = TestTemplateInliner.inlinedStatementTemplate();
     static final JsonNode MAPPING = Fixtures.json("mapping.json");
@@ -58,6 +64,12 @@ abstract class AdminApiTestSupport {
     AdminUserRepository users;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    JwtTokenProvider tokenProvider;
+    @Autowired
+    AdminPasswordHasher passwordHasher;
+    @PersistenceContext
+    EntityManager entityManager;
 
     final String suffix = UUID.randomUUID().toString().substring(0, 8);
     final String templateId = "stmt" + suffix;
@@ -137,8 +149,9 @@ abstract class AdminApiTestSupport {
         return body;
     }
 
-    ObjectNode userUpdate(String displayName, int lockVersion, AdminRole... roles) {
-        ObjectNode body = json.createObjectNode().put("displayName", displayName).put("lockVersion", lockVersion);
+    ObjectNode userUpdate(String email, String displayName, int lockVersion, AdminRole... roles) {
+        ObjectNode body = json.createObjectNode().put("email", email).put("displayName", displayName)
+                .put("lockVersion", lockVersion);
         ArrayNode array = body.putArray("roles");
         for (AdminRole role : roles) {
             array.add(role.name());
@@ -162,13 +175,46 @@ abstract class AdminApiTestSupport {
 
     // ---- plumbing ----
 
-    // The request as the admin user (the header the ingress would set), with a JSON body when given
+    ObjectNode login(String email, String password) {
+        return json.createObjectNode().put("email", email).put("password", password);
+    }
+
+    // The request as the admin user, with a valid access token for their current token_version
+    // (as if they had just logged in), and a JSON body when given
     ResultActions as(String user, MockHttpServletRequestBuilder request, JsonNode body) throws Exception {
-        request.header(USER_HEADER, user);
+        return withToken(token(user), request, body);
+    }
+
+    ResultActions withToken(String token, MockHttpServletRequestBuilder request, JsonNode body) throws Exception {
+        request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         if (body != null) {
             request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
         }
         return mvc.perform(request);
+    }
+
+    String token(String user) {
+        List<Integer> version = jdbc.queryForList("SELECT token_version FROM admin_users WHERE username = ?",
+                Integer.class, user);
+        return tokenProvider.issue(user, version.isEmpty() ? 0 : version.getFirst()).value();
+    }
+
+    static String email(String username) {
+        return username + "@example.test";
+    }
+
+    // Gives the user a password they chose themselves (no change required)
+    void setPassword(String username, String password) {
+        sql("UPDATE admin_users SET password_hash = ?, password_change_required = FALSE WHERE username = ?",
+                passwordHasher.hash(password), username);
+    }
+
+    // Plain SQL, then drop the persistence context: the whole test is one transaction, so the next request would
+    // otherwise see the cached entities from before the update
+    void sql(String sql, Object... args) {
+        entityManager.flush();
+        jdbc.update(sql, args);
+        entityManager.clear();
     }
 
     JsonNode body(ResultActions result) throws Exception {
@@ -179,6 +225,7 @@ abstract class AdminApiTestSupport {
         AdminUser user = new AdminUser();
         user.setUsername(username);
         user.setDisplayName(username);
+        user.setEmail(email(username));
         user.setStatus(status);
         user.setDisabledAt(status == AdminUserStatus.DISABLED ? OffsetDateTime.now() : null);
         user.getRoles().addAll(roles.length == 0 ? EnumSet.noneOf(AdminRole.class) : EnumSet.of(roles[0], roles));

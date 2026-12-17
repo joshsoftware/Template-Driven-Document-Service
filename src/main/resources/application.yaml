@@ -35,10 +35,20 @@ tdds:
     # Zone for "today" in documents (statement date, generated at)
     zone: ${TDDS_ENGINE_ZONE:Asia/Kolkata}
   admin:
-    # Header the admin ingress sets after login with the admin_users.username (Template Admin LLD v2 §1.4).
-    user-header: ${TDDS_ADMIN_USER_HEADER:X-Admin-User}
-    # First USER_ADMIN, created at startup only when there is no active one. Leave unset after first deployment.
+    # First USER_ADMIN, created at startup only when there is no active one, with a login email and a one-time
+    # password they must change at first login. Leave all three unset after the first deployment.
     bootstrap-user-admin: ${TDDS_ADMIN_BOOTSTRAP_USER_ADMIN:}
+    bootstrap-email: ${TDDS_ADMIN_BOOTSTRAP_EMAIL:}
+    bootstrap-password: ${TDDS_ADMIN_BOOTSTRAP_PASSWORD:}
+    jwt:
+      # HS256 signing secret, at least 32 bytes. Required on staging and production (no default there).
+      secret: ${TDDS_ADMIN_JWT_SECRET:}
+      # How long an access token from POST /api/v1/admin/auth/login is valid
+      ttl: ${TDDS_ADMIN_JWT_TTL:1h}
+    login:
+      # Wrong passwords in a row before the user is locked out, and for how long
+      max-failed-attempts: ${TDDS_ADMIN_LOGIN_MAX_FAILED_ATTEMPTS:5}
+      lock-duration: ${TDDS_ADMIN_LOGIN_LOCK_DURATION:15m}
   storage:
     # Generated PDFs. MinIO in development, AWS S3 on staging and production (see the profile files).
     s3:
@@ -51,5 +61,5 @@ server:
 logging:
   pattern:
     # Adds the MDC request id and job id (set by RequestIdFilter) to every log line,
-    # and the admin user on admin requests (set by AdminAuthInterceptor).
+    # and the admin user on admin requests (set by AdminAuthInterceptor from the access token).
     correlation: "[requestId=%X{requestId:-} jobId=%X{jobId:-} adminUser=%X{adminUser:-}] "

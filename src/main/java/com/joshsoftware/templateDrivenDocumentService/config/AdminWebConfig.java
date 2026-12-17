@@ -13,7 +13,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
-// Puts every /api/v1/admin/** request through AdminAuthInterceptor (user header -> admin_users -> role check)
+// Puts every /api/v1/admin/** request but login through AdminAuthInterceptor
+// (access token -> admin_users -> role check)
 // and lets admin controllers take the AdminPrincipal as a parameter.
 // The resolver is looked up lazily: web slice tests of other controllers load this class without any repository.
 @Configuration
@@ -25,7 +26,8 @@ public class AdminWebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AdminAuthInterceptor(adminUserResolver))
-                .addPathPatterns(AdminConstants.ADMIN_BASE_PATH + "/**");
+                .addPathPatterns(AdminConstants.ADMIN_BASE_PATH + "/**")
+                .excludePathPatterns(AdminConstants.LOGIN_PATH);
     }
 
     @Override

@@ -8,12 +8,18 @@ import java.util.Objects;
 import java.util.Set;
 
 // The admin user behind the current request: registered, ACTIVE, with the roles they held when it started.
-public record AdminPrincipal(String username, String displayName, Set<AdminRole> roles) {
+// email is null for a user who has none yet. passwordChangeRequired limits them to @AllowedBeforePasswordChange.
+public record AdminPrincipal(String username, String displayName, String email, Set<AdminRole> roles,
+                             boolean passwordChangeRequired) {
 
     public AdminPrincipal {
         Objects.requireNonNull(username, "username");
         Objects.requireNonNull(displayName, "displayName");
         roles = roles == null || roles.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(roles));
+    }
+
+    public AdminPrincipal(String username, String displayName, Set<AdminRole> roles) {
+        this(username, displayName, null, roles, false);
     }
 
     public boolean hasRole(AdminRole role) {

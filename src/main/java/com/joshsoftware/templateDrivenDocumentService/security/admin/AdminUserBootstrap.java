@@ -19,7 +19,8 @@ public class AdminUserBootstrap implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (properties.hasBootstrapUserAdmin()) {
-            adminUserService.bootstrapUserAdmin(properties.bootstrapUserAdmin());
+            adminUserService.bootstrapUserAdmin(properties.bootstrapUserAdmin(), properties.bootstrapEmail(),
+                    properties.bootstrapPassword());
         }
     }
 }
