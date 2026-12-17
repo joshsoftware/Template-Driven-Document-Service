@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,9 @@ import java.util.UUID;
 public interface AdminUserRepository extends JpaRepository<AdminUser, UUID> {
 
     Optional<AdminUser> findByUsername(String username);
+
+    // Display names for a page of drafts, in one query
+    List<AdminUser> findByUsernameIn(Collection<String> usernames);
 
     // email must be normalised (lower case), as stored
     @Lock(LockModeType.PESSIMISTIC_WRITE)
