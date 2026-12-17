@@ -7,6 +7,8 @@ import com.joshsoftware.templateDrivenDocumentService.dto.ViolationDTO;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.EngineException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.UploadException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.DataContractViolationException;
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
@@ -20,6 +22,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -46,6 +49,25 @@ public class GlobalExceptionHandler {
         return build(ErrorCode.DATA_CONTRACT_VIOLATION, violations);
     }
 
+    // Builder upload breaks a rule. Returns 400 with the broken key and a plain message for the designer.
+    @ExceptionHandler(UploadException.class)
+    public ResponseEntity<ErrorResponse> handleUpload(UploadException ex) {
+        log.warn("[GlobalExceptionHandler#handleUpload] errorCode={} rule={} field={}",
+                ErrorCode.INVALID_UPLOAD, ex.getRule(), ex.getField());
+        log.debug("[GlobalExceptionHandler#handleUpload] causeType={}", causeType(ex));
+        ViolationDTO violation = new ViolationDTO(ex.getField(), ex.getRule().name(), ex.getMessage());
+        return build(ErrorCode.INVALID_UPLOAD, List.of(violation));
+    }
+
+    // Builder field mapping cannot become mapping.json. Returns 400 with the rule, the field and a plain message.
+    @ExceptionHandler(MappingGenerationException.class)
+    public ResponseEntity<ErrorResponse> handleMappingGeneration(MappingGenerationException ex) {
+        log.warn("[GlobalExceptionHandler#handleMappingGeneration] errorCode={} rule={} field={}",
+                ErrorCode.INVALID_MAPPING, ex.getRule(), ex.getField());
+        ViolationDTO violation = new ViolationDTO(ex.getField(), ex.getRule().name(), ex.getMessage());
+        return build(ErrorCode.INVALID_MAPPING, List.of(violation));
+    }
+
     // Template config or mapping is broken, or PDF rendering failed. Returns 500.
     @ExceptionHandler({InvalidDefinitionException.class, MappingException.class, RenderException.class})
     public ResponseEntity<ErrorResponse> handleEngineException(EngineException ex) {
@@ -69,14 +91,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDraftExists(DraftExistsException ex) {
         log.warn("[GlobalExceptionHandler#handleDraftExists] errorCode={} detail={}", ex.getErrorCode(), ex.getMessage());
         return buildAdmin(ex.getErrorCode(), null, ex.getDraftId());
-    }
-
-    // Path or query value of the wrong type (e.g. a version that isn't a number). Returns 400.
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        log.warn("[GlobalExceptionHandler#handleTypeMismatch] errorCode={} parameter={}",
-                ErrorCode.INVALID_REQUEST, ex.getName());
-        return build(ErrorCode.INVALID_REQUEST, null);
     }
 
     // Our own exceptions. Status comes from the error code.
@@ -110,6 +124,22 @@ public class GlobalExceptionHandler {
         log.warn("[GlobalExceptionHandler#handleUnreadable] errorCode={} request body could not be read",
                 ErrorCode.INVALID_REQUEST);
         return build(ErrorCode.INVALID_REQUEST, null);
+    }
+
+    // Required query parameter is missing. Returns 400.
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex) {
+        log.warn("[GlobalExceptionHandler#handleMissingParameter] errorCode={} parameter={}",
+                ErrorCode.INVALID_REQUEST, ex.getParameterName());
+        return build(ErrorCode.INVALID_REQUEST, List.of(new ViolationDTO(ex.getParameterName(), "REQUIRED")));
+    }
+
+    // Query or path value of the wrong type, for example source=other or a version that isn't a number. Returns 400.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        log.warn("[GlobalExceptionHandler#handleTypeMismatch] errorCode={} parameter={}",
+                ErrorCode.INVALID_REQUEST, ex.getName());
+        return build(ErrorCode.INVALID_REQUEST, List.of(new ViolationDTO(ex.getName(), "INVALID_VALUE")));
     }
 
     // Unknown URL. Returns 404.

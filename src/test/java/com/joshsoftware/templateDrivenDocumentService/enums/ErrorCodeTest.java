@@ -2,6 +2,8 @@ package com.joshsoftware.templateDrivenDocumentService.enums;
 
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.InvalidDefinitionException;
 import com.joshsoftware.templateDrivenDocumentService.engine.common.exception.MappingException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationException;
+import com.joshsoftware.templateDrivenDocumentService.engine.config.builder.exception.MappingGenerationViolationRule;
 import com.joshsoftware.templateDrivenDocumentService.exception.DocumentUnavailableException;
 import com.joshsoftware.templateDrivenDocumentService.exception.JobNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,15 @@ class ErrorCodeTest {
                 .isEqualTo(ErrorCode.MAPPING_ERROR);
         assertThat(ErrorCode.from(new MappingException("bad path"))).isEqualTo(ErrorCode.MAPPING_ERROR);
         assertThat(ErrorCode.MAPPING_ERROR.httpStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    // A designer pick mapping.json cannot express is the caller's to fix: 400 INVALID_MAPPING
+    @Test
+    void mappingGenerationRefusalIsInvalidMapping() {
+        MappingGenerationException ex = MappingGenerationException.of(MappingGenerationViolationRule.NO_FIELDS, null);
+
+        assertThat(ErrorCode.from(ex)).isEqualTo(ErrorCode.INVALID_MAPPING);
+        assertThat(ErrorCode.INVALID_MAPPING.httpStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     // Unknown job: 404, and a hostile path value is cut and stripped before it reaches the log message

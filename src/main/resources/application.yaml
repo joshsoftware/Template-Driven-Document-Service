@@ -55,6 +55,9 @@ tdds:
       bucket: ${TDDS_STORAGE_S3_BUCKET}
       region: ${TDDS_STORAGE_S3_REGION:ap-south-1}
       api-call-timeout: ${TDDS_STORAGE_S3_API_CALL_TIMEOUT:30s}
+  builder:
+    # Largest template fields or sample payload file the mapping builder reads
+    max-upload-size: ${TDDS_BUILDER_MAX_UPLOAD_SIZE:1MB}
 
 server:
   port: ${PORT:8080}
