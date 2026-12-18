@@ -11,4 +11,4 @@ Every image, icon or font imported from React code lives here; files that need a
 
 - Render images through `components/common/Image` (fixed size, lazy by default; `priority` only for the logo or hero).
 - Check `lucide-react` before adding an icon.
-- No personal data, raw camera output or test fixtures here; compress images before committing.
+- No PII, raw camera output or test fixtures here; compress images before committing.

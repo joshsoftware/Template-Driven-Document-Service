@@ -1,0 +1,65 @@
+{
+  "app": {
+    "name": "[hi:TODO] Document Templates Admin",
+    "home": {
+      "title": "[hi:TODO] Welcome, {{name}}",
+      "body": "[hi:TODO] Template management screens will appear here."
+    },
+    "logout": "[hi:TODO] Log out",
+    "skipToContent": "[hi:TODO] Skip to main content"
+  },
+  "errors": {
+    "title": "[hi:TODO] Something went wrong",
+    "ref": "[hi:TODO] (Ref: {{ref}})",
+    "network": "[hi:TODO] We couldn't reach our servers. Check your connection and try again.",
+    "timeout": "[hi:TODO] This is taking too long. Please try again.",
+    "unauthorized": "[hi:TODO] Your session has expired. Please log in again.",
+    "forbidden": "[hi:TODO] You don't have access to this. Contact your administrator if you think this is wrong.",
+    "not_found": "[hi:TODO] We couldn't find what you were looking for.",
+    "conflict": "[hi:TODO] Someone else changed this. Reload and try again.",
+    "validation": "[hi:TODO] Some details are not valid. Please check and try again.",
+    "rate_limited": "[hi:TODO] Too many attempts. Please wait a moment and try again.",
+    "server_error": "[hi:TODO] We're having trouble right now. Please try again in a moment.",
+    "cancelled": "[hi:TODO] The request was cancelled.",
+    "unknown": "[hi:TODO] Something went wrong. Please try again.",
+    "boundary": {
+      "title": "[hi:TODO] This page stopped working",
+      "body": "[hi:TODO] Please go back and try again. If it keeps happening, contact support.",
+      "action": "[hi:TODO] Go to the home page"
+    },
+    "forbiddenPage": {
+      "title": "[hi:TODO] No access",
+      "body": "[hi:TODO] Your role doesn't include this page. Contact your administrator if you need it."
+    },
+    "notFoundPage": {
+      "title": "[hi:TODO] Page not found",
+      "body": "[hi:TODO] The page you're looking for doesn't exist."
+    }
+  },
+  "login": {
+    "title": "[hi:TODO] Sign in",
+    "subtitle": "[hi:TODO] Use your admin account to manage document templates.",
+    "form": {
+      "fields": {
+        "email": {
+          "label": "[hi:TODO] Email"
+        },
+        "password": {
+          "label": "[hi:TODO] Password"
+        }
+      },
+      "submit": "[hi:TODO] Sign in",
+      "submitting": "[hi:TODO] Signing in…"
+    },
+    "validation": {
+      "emailRequired": "[hi:TODO] Email is required",
+      "emailInvalid": "[hi:TODO] Enter a valid email address",
+      "passwordRequired": "[hi:TODO] Password is required"
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "[hi:TODO] Email or password is incorrect.",
+      "ADMIN_USER_NOT_ALLOWED": "[hi:TODO] This account can't sign in. Contact your administrator."
+    },
+    "passwordChangeRequired": "[hi:TODO] You must change your password before continuing. Password change isn't available in this app yet; contact your administrator."
+  }
+}

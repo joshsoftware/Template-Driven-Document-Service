@@ -1,6 +1,6 @@
 # Frontend
 
-Admin UI for the Template-Driven Document Service: React 19, TypeScript, Vite, Tailwind, TanStack Query, React Router, React Hook Form + Zod, i18next and Zustand. The Java service is in `../backend`.
+Admin UI for the Template-Driven Document Service, built from the repo's `bfsi-bootstrap` skill (`.claude/skills/frontend`): React 19, TypeScript, Vite, Tailwind, TanStack Query, React Router, React Hook Form + Zod, i18next and Zustand. The Java service is in `../backend`.
 
 ## Run it
 
@@ -34,12 +34,12 @@ src/
 ├── app/          App.tsx (providers), globals.css (design tokens), HomePage
 ├── api/          axiosInstance, typed GET/POST/... helpers, queryClient
 ├── assets/       images, icons and fonts imported from code (see its README)
-├── components/   common/ (FormInput, Image), ui/ (shadcn, added on demand)
+├── components/   bfsi/ (PIIMaskedDisplay), common/ (FormInput, Image), ui/ (shadcn, added on demand)
 ├── constants/    endPoints, routes, permissions, statusCodes, regex
 ├── features/     one folder per feature; login/ is the reference
-├── i18n/         i18next setup and translations/en.json
+├── i18n/         i18next setup, translations/en.json and hi.json
 ├── layouts/      PublicLayout, AppLayout (chrome only)
-├── lib/          http/ (axios factory, ApiError, safe error messages), utils/
+├── lib/          encryption/ (Web Crypto), http/ (axios factory, ApiError, safe errors), pii/ (masking, validators), utils/
 ├── routes/       route table and ProtectedRoute
 ├── shared/       ErrorBoundary, StatusPage
 ├── stores/       app-wide Zustand stores (session)

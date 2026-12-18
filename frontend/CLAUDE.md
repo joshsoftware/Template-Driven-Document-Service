@@ -1,6 +1,6 @@
 # Frontend: notes for Claude
 
-React 19 + TypeScript (strict) + Vite 8 app in `frontend/`; npm only. See README.md for commands and layout.
+React 19 + TypeScript (strict) + Vite 8 app in `frontend/`; npm only. See README.md for commands and layout. Built with the `bfsi-bootstrap` skill; the skills in `.claude/skills/frontend` own each layer's pattern.
 
 ## Before finishing any change
 
@@ -15,8 +15,10 @@ React 19 + TypeScript (strict) + Vite 8 app in `frontend/`; npm only. See README
 - **Server state** in TanStack Query; **client state** shared across routes in a Zustand store under `src/stores/` (add it to `resetAllStores`); everything else is component state.
 - **Forms:** React Hook Form + Zod schema in the feature's `utils.ts`; form types come from `z.infer`. Schema messages are i18n keys.
 - **Routes:** every signed-in page is wrapped in `<ProtectedRoute permission="...">`; permissions per backend role are in `@/constants/permissions`. The backend checks every call again.
-- **Text:** all user-facing strings go through `t()` (`src/i18n/translations/en.json`, a namespace per feature).
-- **Types:** API request/response shapes are interfaces in the feature's `types.ts`, matching the backend DTOs; no `any`.
+- **PII:** PAN, Aadhaar, account, mobile and email are only rendered through `<PIIMaskedDisplay>`; never logged (`console.*`), never in localStorage. Sensitive inputs use `FormInput isSensitive`. No card data in HTML inputs.
+- **Crypto:** only through `@/lib/encryption` (Web Crypto: AES-GCM, RSA-OAEP, PBKDF2, envelope). Never encrypt passwords or tokens client-side.
+- **Text:** all user-facing strings go through `t()`, with every key in `en.json` and `hi.json` (untranslated Hindi as `[hi:TODO] <english>`; a test checks the keys match).
+- **Types:** API request/response shapes are interfaces in the feature's `types.ts`, matching the backend DTOs; no `any`. No `dangerouslySetInnerHTML`.
 - **Assets:** imported files under `src/assets/`, rendered with `components/common/Image`; fixed-URL files in `public/`.
 
 ## Tests
