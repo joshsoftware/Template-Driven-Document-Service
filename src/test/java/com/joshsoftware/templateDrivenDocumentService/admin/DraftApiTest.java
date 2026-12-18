@@ -44,12 +44,13 @@ class DraftApiTest extends AdminApiTestSupport {
     }
 
     @Test
-    void oneOpenDraftPerTemplate() throws Exception {
-        String draftId = createPassingDraft(maker);
+    void severalOpenDraftsPerTemplate() throws Exception {
+        String first = createPassingDraft(maker);
         as(maker2, post(ADMIN + "/drafts"), newDraftBody())
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errorCode").value("DRAFT_EXISTS"))
-                .andExpect(jsonPath("$.draftId").value(draftId));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.templateId").value(templateId))
+                .andExpect(jsonPath("$.data.stage").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.data.draftId").value(org.hamcrest.Matchers.not(first)));
     }
 
     @Test

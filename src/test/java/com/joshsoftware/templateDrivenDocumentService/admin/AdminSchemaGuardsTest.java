@@ -122,9 +122,11 @@ class AdminSchemaGuardsTest {
     }
 
     @Test
-    void onlyOneOpenDraftPerTemplate() {
+    void severalOpenDraftsPerTemplate() {
         inProgressDraft();
-        assertRefused(this::inProgressDraft, "uq_draft_templates_one_open");
+        inProgressDraft();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM draft_templates WHERE template_id = ? AND stage <> 'PUBLISHED'",
+                Integer.class, templateId)).isEqualTo(2);
     }
 
     @Test
