@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CircleAlertIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ export function LoginForm({ onLoggedIn }: LoginFormProps): ReactElement {
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-2">
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-1">
       <FormInput
         control={form.control}
         name="email"
@@ -50,14 +51,18 @@ export function LoginForm({ onLoggedIn }: LoginFormProps): ReactElement {
         isRequired
       />
       {error && (
-        <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">
-          {errorMessage(error, t)}
+        <p
+          role="alert"
+          className="flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-bg px-3.5 py-3 text-[13px] leading-normal text-danger-fg"
+        >
+          <CircleAlertIcon aria-hidden size={16} className="mt-0.5 flex-none text-danger" />
+          <span>{errorMessage(error, t)}</span>
         </p>
       )}
       <button
         type="submit"
         disabled={isPending}
-        className="mt-2 h-10 rounded-md bg-accent px-4 font-medium text-text-inverse hover:bg-accent-hover disabled:opacity-60"
+        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-[18px] text-sm font-semibold text-text-inverse hover:bg-accent-hover active:bg-accent-pressed disabled:cursor-not-allowed disabled:bg-accent-disabled"
       >
         {isPending ? t('login.form.submitting') : t('login.form.submit')}
       </button>
