@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "Document Templates Admin",
+    "home": {
+      "title": "Welcome, {{name}}",
+      "body": "Template management screens will appear here."
+    },
+    "logout": "Log out",
+    "skipToContent": "Skip to main content"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "ref": "(Ref: {{ref}})",
+    "network": "We couldn't reach our servers. Check your connection and try again.",
+    "timeout": "This is taking too long. Please try again.",
+    "unauthorized": "Your session has expired. Please log in again.",
+    "forbidden": "You don't have access to this. Contact your administrator if you think this is wrong.",
+    "not_found": "We couldn't find what you were looking for.",
+    "conflict": "Someone else changed this. Reload and try again.",
+    "validation": "Some details are not valid. Please check and try again.",
+    "rate_limited": "Too many attempts. Please wait a moment and try again.",
+    "server_error": "We're having trouble right now. Please try again in a moment.",
+    "cancelled": "The request was cancelled.",
+    "unknown": "Something went wrong. Please try again.",
+    "boundary": {
+      "title": "This page stopped working",
+      "body": "Please go back and try again. If it keeps happening, contact support.",
+      "action": "Go to the home page"
+    },
+    "forbiddenPage": {
+      "title": "No access",
+      "body": "Your role doesn't include this page. Contact your administrator if you need it."
+    },
+    "notFoundPage": {
+      "title": "Page not found",
+      "body": "The page you're looking for doesn't exist."
+    },
+    "statusPage": {
+      "home": "Go to the dashboard"
+    }
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use your admin account to manage document templates.",
+    "form": {
+      "fields": {
+        "email": { "label": "Email" },
+        "password": { "label": "Password" }
+      },
+      "submit": "Sign in",
+      "submitting": "Signing in…"
+    },
+    "validation": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "passwordRequired": "Password is required"
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Email or password is incorrect.",
+      "ADMIN_USER_NOT_ALLOWED": "This account can't sign in. Contact your administrator."
+    },
+    "passwordChangeRequired": "You must change your password before continuing. Password change isn't available in this app yet; contact your administrator."
+  }
+}
