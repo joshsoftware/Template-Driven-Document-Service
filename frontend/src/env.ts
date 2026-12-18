@@ -5,6 +5,10 @@ const envSchema = z.object({
   VITE_API_BASE_URL: z.url(),
   VITE_API_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   VITE_AUTH_HEADER_NAME: z.string().min(1).default('Authorization'),
+  VITE_SENTRY_DSN: z.string().optional(),
+  VITE_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(900_000),
+  VITE_SENSITIVE_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(300_000),
+  VITE_FEATURE_FLAGS_PROVIDER: z.enum(['local', 'growthbook', 'unleash']).default('local'),
 });
 
 export type Env = z.infer<typeof envSchema>;

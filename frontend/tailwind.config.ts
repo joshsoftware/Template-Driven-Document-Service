@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 import animate from 'tailwindcss-animate';
 
-// Colours are CSS variables from src/app/globals.css
+// Colours are CSS variables from src/app/globals.css (bfsi-design-system: neutrals + Trust Blue accent)
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {

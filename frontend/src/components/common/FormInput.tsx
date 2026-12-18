@@ -10,6 +10,8 @@ interface FormInputProps<T extends FieldValues> {
   type?: 'text' | 'email' | 'password';
   autoComplete?: string;
   isRequired?: boolean;
+  // Sensitive inputs: no paste, no autocomplete, rendered as password
+  isSensitive?: boolean;
 }
 
 // Generic react-hook-form input: label, field and its error, wired for screen readers.
@@ -21,6 +23,7 @@ export function FormInput<T extends FieldValues>({
   type = 'text',
   autoComplete,
   isRequired = false,
+  isSensitive = false,
 }: FormInputProps<T>): ReactElement {
   const { t } = useTranslation();
   const id = useId();
@@ -44,8 +47,9 @@ export function FormInput<T extends FieldValues>({
           <input
             {...field}
             id={id}
-            type={type}
-            autoComplete={autoComplete}
+            type={isSensitive ? 'password' : type}
+            autoComplete={isSensitive ? 'off' : autoComplete}
+            onPaste={isSensitive ? (event) => event.preventDefault() : undefined}
             required={isRequired}
             aria-invalid={Boolean(fieldState.error)}
             aria-describedby={errorId}

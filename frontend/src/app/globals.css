@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens: neutrals, one accent colour and status colours */
+/* bfsi-design-system: neutrals (60/30) + Trust Blue accent (10) + semantic colours */
 :root {
   --surface-0: #ffffff;
   --surface-1: #fafafb;
