@@ -6,13 +6,17 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-// Binary responses of the admin API (export zips), with the same safe headers as the download API.
+// Binary responses of the admin API (preview PDFs, export zips), with the same safe headers as the download API.
 final class AdminResponses {
 
     private static final String NO_SNIFF = "nosniff";
     private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
 
     private AdminResponses() {
+    }
+
+    static ResponseEntity<byte[]> pdf(byte[] pdf, String fileName) {
+        return binary(pdf, MediaType.APPLICATION_PDF, ContentDisposition.inline().filename(fileName).build());
     }
 
     static ResponseEntity<byte[]> zip(byte[] zip, String fileName) {
