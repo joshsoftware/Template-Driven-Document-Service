@@ -34,6 +34,9 @@
     "notFoundPage": {
       "title": "[hi:TODO] Page not found",
       "body": "[hi:TODO] The page you're looking for doesn't exist."
+    },
+    "statusPage": {
+      "home": "[hi:TODO] Go to the dashboard"
     }
   },
   "login": {
