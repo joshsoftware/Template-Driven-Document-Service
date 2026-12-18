@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens: neutrals, one accent colour and status colours */
+:root {
+  --surface-0: #ffffff;
+  --surface-1: #fafafb;
+  --surface-2: #f4f5f7;
+  --surface-3: #eaecef;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #94a3b8;
+  --text-inverse: #ffffff;
+
+  --accent: #1e5eff;
+  --accent-hover: #1a52e0;
+  --accent-pressed: #1745bd;
+
+  --success: #0f9d58;
+  --success-bg: #e6f4ec;
+  --warning: #f59e0b;
+  --warning-bg: #fef3c7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --info: #0ea5e9;
+
+  --font-sans:
+    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--surface-0);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Figures line up in tables and amounts */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
