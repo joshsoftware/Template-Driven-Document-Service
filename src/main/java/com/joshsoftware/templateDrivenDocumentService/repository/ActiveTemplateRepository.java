@@ -12,11 +12,16 @@ import java.util.UUID;
 // Published template versions. Rows are write-once (trg_active_templates_write_once); only the status changes.
 public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, UUID> {
 
-    // (template_id, version) is unique
-    Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version, ActiveTemplateStatus status);
+    // (template_id, version) is unique; empty when that version is not in the given status
+    Optional<ActiveTemplate> findByTemplateIdAndVersionAndStatus(String templateId, Integer version,
+                                                                 ActiveTemplateStatus status);
 
     // The version whatever its status: a new draft can be copied from an ACTIVE or an INACTIVE version
     Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version);
+
+    List<ActiveTemplate> findByTemplateIdOrderByVersionDesc(String templateId);
+
+    List<ActiveTemplate> findByTemplateIdInOrderByTemplateIdAscVersionDesc(Collection<String> templateIds);
 
     // Highest published version of the template, or 0 when it has none
     @Query("""
