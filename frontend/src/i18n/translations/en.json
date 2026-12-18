@@ -34,6 +34,9 @@
     "notFoundPage": {
       "title": "Page not found",
       "body": "The page you're looking for doesn't exist."
+    },
+    "statusPage": {
+      "home": "Go to the dashboard"
     }
   },
   "login": {

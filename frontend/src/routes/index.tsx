@@ -1,3 +1,4 @@
+import { CompassIcon, LockIcon } from 'lucide-react';
 import { lazy, Suspense, type ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -29,6 +30,8 @@ export function AppRoutes(): ReactElement {
             path={ROUTES.forbidden}
             element={
               <StatusPage
+                code="403"
+                icon={LockIcon}
                 titleKey="errors.forbiddenPage.title"
                 bodyKey="errors.forbiddenPage.body"
               />
@@ -38,7 +41,14 @@ export function AppRoutes(): ReactElement {
         <Route
           path={ROUTES.notFound}
           element={
-            <StatusPage titleKey="errors.notFoundPage.title" bodyKey="errors.notFoundPage.body" />
+            <main id="main" className="min-h-screen bg-surface-1">
+              <StatusPage
+                code="404"
+                icon={CompassIcon}
+                titleKey="errors.notFoundPage.title"
+                bodyKey="errors.notFoundPage.body"
+              />
+            </main>
           }
         />
       </Routes>
