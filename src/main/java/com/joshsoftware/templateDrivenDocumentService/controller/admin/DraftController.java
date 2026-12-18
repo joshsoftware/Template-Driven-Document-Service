@@ -5,10 +5,12 @@ import com.joshsoftware.templateDrivenDocumentService.dto.ApiResponse;
 import com.joshsoftware.templateDrivenDocumentService.dto.PageResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.CreateDraftRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.LockVersionRequestDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.PreviewRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.ReviewDraftRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.SaveDraftRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftSummaryResponseDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DryRunResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.PublishResultResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminRole;
 import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStage;
@@ -18,6 +20,7 @@ import com.joshsoftware.templateDrivenDocumentService.security.admin.RequiresRol
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftPublishService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftReviewService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftService;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.TemplatePreviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // Drafts: build, review and publish (Template Admin LLD v2 §4, §5).
 // MAKER builds and submits; CHECKER approves, rejects and publishes. draftId is a String so a malformed id
-// is our 404 DRAFT_NOT_FOUND, not Spring's 400. Template content is never logged.
+// is our 404 DRAFT_NOT_FOUND, not Spring's 400. Payloads and template content are never logged.
 @Slf4j
 @RestController
 @RequestMapping(AdminConstants.ADMIN_BASE_PATH + "/drafts")
@@ -45,6 +48,7 @@ public class DraftController {
     private final DraftService draftService;
     private final DraftReviewService draftReviewService;
     private final DraftPublishService draftPublishService;
+    private final TemplatePreviewService templatePreviewService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponseDTO<DraftSummaryResponseDTO>>> listDrafts(
@@ -93,6 +97,24 @@ public class DraftController {
         draftService.discard(draftId, principal);
         log.info("[DraftController#discardDraft] end draftId={}", draftId);
         return ResponseEntity.ok(ApiResponse.success("Draft discarded", null));
+    }
+
+    @PostMapping("/{draftId}/preview")
+    @RequiresRole({AdminRole.MAKER, AdminRole.CHECKER})
+    public ResponseEntity<byte[]> previewDraft(@PathVariable String draftId,
+                                               @Valid @RequestBody PreviewRequestDTO request) {
+        log.info("[DraftController#previewDraft] start draftId={}", draftId);
+        byte[] pdf = templatePreviewService.previewDraft(draftId, request.getPayload());
+        log.info("[DraftController#previewDraft] end draftId={} bytes={}", draftId, pdf.length);
+        return AdminResponses.pdf(pdf, "draft-preview.pdf");
+    }
+
+    @PostMapping("/{draftId}/dry-run")
+    @RequiresRole({AdminRole.MAKER, AdminRole.CHECKER})
+    public ResponseEntity<ApiResponse<DryRunResponseDTO>> dryRunDraft(@PathVariable String draftId,
+                                                                      @Valid @RequestBody PreviewRequestDTO request) {
+        return ResponseEntity.ok(ApiResponse.success("Dry run",
+                templatePreviewService.dryRunDraft(draftId, request.getPayload())));
     }
 
     @PostMapping("/{draftId}/submit")
