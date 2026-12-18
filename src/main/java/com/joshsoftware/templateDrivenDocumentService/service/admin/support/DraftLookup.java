@@ -7,6 +7,8 @@ import com.joshsoftware.templateDrivenDocumentService.exception.DraftNotFoundExc
 import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.repository.DraftTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.AdminPrincipal;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.SourceVersionDTO;
+import com.joshsoftware.templateDrivenDocumentService.mapper.AdminDtoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -45,6 +47,12 @@ public class DraftLookup {
     public Integer expectedVersion(DraftTemplate draft) {
         return draft.getStage() == DraftTemplateStage.PUBLISHED ? null
                 : activeTemplateRepository.findHighestVersion(draft.getTemplateId()) + 1;
+    }
+
+    public SourceVersionDTO source(DraftTemplate draft) {
+        return draft.getSourceTemplateVersionId() == null ? null
+                : activeTemplateRepository.findById(draft.getSourceTemplateVersionId())
+                .map(AdminDtoMapper::toSource).orElse(null);
     }
 
     // Maker-checker (LLD v2 §1.4): the creator, the submitter and the last editor may never review

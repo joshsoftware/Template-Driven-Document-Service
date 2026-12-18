@@ -15,6 +15,9 @@ public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, 
     // (template_id, version) is unique
     Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version, ActiveTemplateStatus status);
 
+    // The version whatever its status: a new draft can be copied from an ACTIVE or an INACTIVE version
+    Optional<ActiveTemplate> findByTemplateIdAndVersion(String templateId, Integer version);
+
     // Highest published version of the template, or 0 when it has none
     @Query("""
         select coalesce(max(t.version), 0)
