@@ -34,8 +34,8 @@ export function FormInput<T extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id} className="text-sm font-medium text-text-secondary">
+        <div className="flex flex-col">
+          <label htmlFor={id} className="mb-1.5 text-[13px] font-semibold text-text-secondary">
             {label}
             {isRequired && (
               <span aria-hidden className="text-danger">
@@ -54,12 +54,14 @@ export function FormInput<T extends FieldValues>({
             aria-invalid={Boolean(fieldState.error)}
             aria-describedby={errorId}
             className={cn(
-              'h-10 rounded-md border bg-surface-0 px-3 text-base text-text-primary',
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
-              fieldState.error ? 'border-danger' : 'border-border-strong',
+              'h-11 w-full rounded-control border bg-surface-0 px-3 text-sm text-text-primary',
+              'focus:outline focus:outline-2 focus:outline-offset-1',
+              fieldState.error
+                ? 'border-danger focus:outline-danger'
+                : 'border-border-strong focus:border-accent focus:outline-accent',
             )}
           />
-          <p id={errorId} role="alert" className="min-h-5 text-sm text-danger">
+          <p id={errorId} role="alert" className="mt-1.5 min-h-5 text-[12.5px] text-danger">
             {fieldState.error?.message ? t(fieldState.error.message) : null}
           </p>
         </div>

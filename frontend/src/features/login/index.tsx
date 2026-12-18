@@ -1,3 +1,4 @@
+import { FileIcon, LockIcon } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -34,16 +35,30 @@ export default function LoginPage(): ReactElement {
   };
 
   return (
-    <section className="w-full max-w-sm rounded-lg border border-border-subtle bg-surface-0 p-6 shadow-sm">
-      <h1 className="text-2xl font-semibold text-text-primary">{t('login.title')}</h1>
-      <p className="mb-4 text-sm text-text-secondary">{t('login.subtitle')}</p>
-      {mustChangePassword ? (
-        <p role="status" className="rounded-md bg-warning-bg px-3 py-2 text-sm text-text-primary">
-          {t('login.passwordChangeRequired')}
-        </p>
-      ) : (
-        <LoginForm onLoggedIn={onLoggedIn} />
-      )}
-    </section>
+    <div className="flex w-full max-w-[400px] flex-col gap-6">
+      <div className="flex items-center justify-center gap-2.5">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-nav-brand">
+          <FileIcon aria-hidden size={17} strokeWidth={2.2} className="text-nav-bg" />
+        </span>
+        <span className="text-[15px] font-bold text-text-primary">{t('app.name')}</span>
+      </div>
+      <section className="rounded-card border border-border-subtle bg-surface-0 p-8">
+        <h1 className="text-[22px] font-bold tracking-[-0.02em] text-text-primary">
+          {t('login.title')}
+        </h1>
+        <p className="mb-6 mt-1.5 text-sm text-text-tertiary">{t('login.subtitle')}</p>
+        {mustChangePassword ? (
+          <p
+            role="status"
+            className="flex items-start gap-2.5 rounded-control border border-warning-border bg-warning-bg px-3.5 py-3 text-[13px] leading-normal text-warning-fg"
+          >
+            <LockIcon aria-hidden size={16} className="mt-0.5 flex-none text-warning" />
+            <span>{t('login.passwordChangeRequired')}</span>
+          </p>
+        ) : (
+          <LoginForm onLoggedIn={onLoggedIn} />
+        )}
+      </section>
+    </div>
   );
 }
