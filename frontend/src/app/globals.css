@@ -2,42 +2,94 @@
 @tailwind components;
 @tailwind utilities;
 
-/* bfsi-design-system: neutrals (60/30) + Trust Blue accent (10) + semantic colours */
+/* Design tokens from the Document Templates UI design: warm neutrals + teal accent */
 :root {
+  /* Surfaces: cards, page, table headers, inset wells */
   --surface-0: #ffffff;
-  --surface-1: #fafafb;
-  --surface-2: #f4f5f7;
-  --surface-3: #eaecef;
-  --border-subtle: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #94a3b8;
+  --surface-1: #f4f5f3;
+  --surface-2: #fafaf9;
+  --surface-3: #e9ecea;
+
+  --border-subtle: #e4e7e5;
+  --border-strong: #cdd3d0;
+  --border-divider: #eef0ee;
+
+  --text-primary: #121a21;
+  --text-secondary: #3b4650;
+  --text-tertiary: #5a6570;
+  --text-disabled: #9aa5ae;
   --text-inverse: #ffffff;
 
-  --accent: #1e5eff;
-  --accent-hover: #1a52e0;
-  --accent-pressed: #1745bd;
+  --accent: #0f766e;
+  --accent-hover: #0b5953;
+  --accent-pressed: #094843;
+  --accent-soft: #e6f3f1;
+  --accent-disabled: #b9c6c3;
+  --row-hover: #f7fbfa;
 
-  --success: #0f9d58;
-  --success-bg: #e6f4ec;
-  --warning: #f59e0b;
-  --warning-bg: #fef3c7;
-  --danger: #dc2626;
-  --danger-bg: #fee2e2;
-  --info: #0ea5e9;
+  /* Semantic: base for dots and icons, bg for fills, fg for text on the fill, border for banners */
+  --success: #22a06b;
+  --success-bg: #e3f4ec;
+  --success-fg: #17663f;
+  --warning: #d9822b;
+  --warning-bg: #fdf1e3;
+  --warning-fg: #94500a;
+  --warning-border: #f3d9b8;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --danger-fg: #8a1f16;
+  --danger-border: #f5c6c1;
+  --info: #2f8fc0;
+  --info-bg: #e5f2f8;
+  --info-fg: #1d5f82;
+  --info-border: #c4e0ee;
+
+  /* Template stages: draft and in review have their own colours, the rest reuse semantics */
+  --stage-draft: #7a8794;
+  --stage-draft-bg: #eef1f4;
+  --stage-draft-fg: #3d4a57;
+  --stage-review: #5b64d1;
+  --stage-review-bg: #eceefb;
+  --stage-review-fg: #3f48a8;
+
+  /* Dark side navigation */
+  --nav-bg: #0f1b21;
+  --nav-item-active: #1d2d35;
+  --nav-border: #22333b;
+  --nav-text: #b8c4ca;
+  --nav-text-muted: #93a1a8;
+  --nav-accent: #2dd4bf;
+  --nav-brand: #14b8a6;
+
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-card: 14px;
 
   --font-sans:
-    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
   font-family: var(--font-sans);
   color: var(--text-primary);
-  background: var(--surface-0);
+  background: var(--surface-1);
   -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* Figures line up in tables and amounts */
