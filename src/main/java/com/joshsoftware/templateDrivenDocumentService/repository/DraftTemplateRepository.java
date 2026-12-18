@@ -1,7 +1,6 @@
 package com.joshsoftware.templateDrivenDocumentService.repository;
 
 import com.joshsoftware.templateDrivenDocumentService.entity.DraftTemplate;
-import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStage;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,12 +19,4 @@ public interface DraftTemplateRepository extends JpaRepository<DraftTemplate, UU
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from DraftTemplate d where d.id = :id")
     Optional<DraftTemplate> lockById(@Param("id") UUID id);
-
-    // The open (not yet published) draft of a template. uq_draft_templates_one_open allows at most one.
-    default Optional<DraftTemplate> findOpenByTemplateId(String templateId) {
-        return findByTemplateIdAndStageNot(templateId, DraftTemplateStage.PUBLISHED);
-    }
-
-    // Stages are bound as parameters: Hibernate writes enum literals with the Java type name, not the Postgres one
-    Optional<DraftTemplate> findByTemplateIdAndStageNot(String templateId, DraftTemplateStage stage);
 }

@@ -4,14 +4,19 @@ import com.joshsoftware.templateDrivenDocumentService.constants.AdminConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.ApiResponse;
 import com.joshsoftware.templateDrivenDocumentService.dto.PageResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.CreateDraftRequestDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.LockVersionRequestDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.ReviewDraftRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.SaveDraftRequestDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftSummaryResponseDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.PublishResultResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminRole;
 import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStage;
 import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStatus;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.AdminPrincipal;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.RequiresRole;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftPublishService;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftReviewService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-// Drafts: create, copy, save, discard and read (Template Admin LLD v2 §4.3, §5).
-// MAKER builds; any ACTIVE admin user reads. draftId is a String so a malformed id
+// Drafts: build, review and publish (Template Admin LLD v2 §4, §5).
+// MAKER builds and submits; CHECKER approves, rejects and publishes. draftId is a String so a malformed id
 // is our 404 DRAFT_NOT_FOUND, not Spring's 400. Template content is never logged.
 @Slf4j
 @RestController
@@ -38,6 +43,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class DraftController {
 
     private final DraftService draftService;
+    private final DraftReviewService draftReviewService;
+    private final DraftPublishService draftPublishService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponseDTO<DraftSummaryResponseDTO>>> listDrafts(
@@ -86,5 +93,51 @@ public class DraftController {
         draftService.discard(draftId, principal);
         log.info("[DraftController#discardDraft] end draftId={}", draftId);
         return ResponseEntity.ok(ApiResponse.success("Draft discarded", null));
+    }
+
+    @PostMapping("/{draftId}/submit")
+    @RequiresRole(AdminRole.MAKER)
+    public ResponseEntity<ApiResponse<DraftResponseDTO>> submitDraft(@PathVariable String draftId,
+                                                                     @Valid @RequestBody LockVersionRequestDTO request,
+                                                                     AdminPrincipal principal) {
+        log.info("[DraftController#submitDraft] start draftId={}", draftId);
+        DraftResponseDTO draft = draftReviewService.submit(draftId, request.getLockVersion(), principal);
+        log.info("[DraftController#submitDraft] end draftId={} stage={}", draftId, draft.stage());
+        return ResponseEntity.ok(ApiResponse.success("Draft submitted for review", draft));
+    }
+
+    @PostMapping("/{draftId}/approve")
+    @RequiresRole(AdminRole.CHECKER)
+    public ResponseEntity<ApiResponse<DraftResponseDTO>> approveDraft(@PathVariable String draftId,
+                                                                      @Valid @RequestBody(required = false)
+                                                                      ReviewDraftRequestDTO request,
+                                                                      AdminPrincipal principal) {
+        log.info("[DraftController#approveDraft] start draftId={}", draftId);
+        DraftResponseDTO draft = draftReviewService.approve(draftId, request == null ? null : request.getComment(),
+                principal);
+        log.info("[DraftController#approveDraft] end draftId={} stage={}", draftId, draft.stage());
+        return ResponseEntity.ok(ApiResponse.success("Draft approved", draft));
+    }
+
+    @PostMapping("/{draftId}/reject")
+    @RequiresRole(AdminRole.CHECKER)
+    public ResponseEntity<ApiResponse<DraftResponseDTO>> rejectDraft(@PathVariable String draftId,
+                                                                     @Valid @RequestBody ReviewDraftRequestDTO request,
+                                                                     AdminPrincipal principal) {
+        log.info("[DraftController#rejectDraft] start draftId={}", draftId);
+        DraftResponseDTO draft = draftReviewService.reject(draftId, request.getComment(), principal);
+        log.info("[DraftController#rejectDraft] end draftId={} stage={}", draftId, draft.stage());
+        return ResponseEntity.ok(ApiResponse.success("Draft rejected", draft));
+    }
+
+    @PostMapping("/{draftId}/publish")
+    @RequiresRole(AdminRole.CHECKER)
+    public ResponseEntity<ApiResponse<PublishResultResponseDTO>> publishDraft(@PathVariable String draftId,
+                                                                              AdminPrincipal principal) {
+        log.info("[DraftController#publishDraft] start draftId={}", draftId);
+        PublishResultResponseDTO result = draftPublishService.publish(draftId, principal);
+        log.info("[DraftController#publishDraft] end draftId={} templateId={} version={}",
+                draftId, result.templateId(), result.version());
+        return ResponseEntity.ok(ApiResponse.success("Draft published", result));
     }
 }
