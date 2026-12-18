@@ -5,6 +5,7 @@ import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.AdminUs
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DraftSummaryResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.SourceVersionDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.TemplateVersionSummaryDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.VerificationDTO;
 import com.joshsoftware.templateDrivenDocumentService.entity.ActiveTemplate;
 import com.joshsoftware.templateDrivenDocumentService.entity.AdminUser;
@@ -74,6 +75,12 @@ public class AdminDtoMapper {
                 .submittedBy(draft.getSubmittedBy())
                 .submittedAt(draft.getSubmittedAt())
                 .build();
+    }
+
+    public TemplateVersionSummaryDTO toVersionSummary(ActiveTemplate template) {
+        return new TemplateVersionSummaryDTO(template.getId(), template.getTemplateId(), template.getVersion(),
+                template.getDescription(), template.getStatus(), template.getCreatedBy(), template.getCreatedAt(),
+                template.getActivatedAt(), template.getDeactivatedAt(), template.getDraftId());
     }
 
     public AdminUserResponseDTO toAdminUser(AdminUser user) {
