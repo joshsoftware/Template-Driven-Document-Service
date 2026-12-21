@@ -36,4 +36,9 @@ public interface ActiveTemplateRepository extends JpaRepository<ActiveTemplate, 
         """)
     int findHighestVersion(@Param("templateId") String templateId);
 
+    // Transaction-scoped advisory lock on the templateId, released at commit or rollback. Unlike a row lock it
+    // needs no rows, so it also covers the first publish of a template. Two templateIds whose hashes collide
+    // just wait on each other. Selected from FROM so the query returns an int, not Postgres's void.
+    @Query(value = "select 1 from pg_advisory_xact_lock(hashtext(:templateId))", nativeQuery = true)
+    int lockTemplateId(@Param("templateId") String templateId);
 }

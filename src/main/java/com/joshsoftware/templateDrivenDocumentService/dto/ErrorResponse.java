@@ -36,23 +36,19 @@ public class ErrorResponse {
     // Template admin: why a template failed verification (TEMPLATE_INVALID).
     private List<CheckIssueDTO> issues;
 
-    // Template admin: the open draft that blocked a new one (DRAFT_EXISTS).
-    private UUID draftId;
-
     // Error before the job is created.
     public static ErrorResponse of(ErrorCode code, String requestId) {
         return of(code, requestId, null, null);
     }
 
-    // Template admin error with verification issues and / or the blocking draft's id.
-    public static ErrorResponse ofAdmin(ErrorCode code, String requestId, List<CheckIssueDTO> issues, UUID draftId) {
+    // Template admin error with verification issues.
+    public static ErrorResponse ofAdmin(ErrorCode code, String requestId, List<CheckIssueDTO> issues) {
         return ErrorResponse.builder()
                 .message(code.defaultMessage())
                 .statusCode(code.httpStatus().value())
                 .errorCode(code)
                 .requestId(requestId)
                 .issues(issues == null || issues.isEmpty() ? null : List.copyOf(issues))
-                .draftId(draftId)
                 .build();
     }
 

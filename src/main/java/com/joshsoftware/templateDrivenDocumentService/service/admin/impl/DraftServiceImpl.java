@@ -14,7 +14,6 @@ import com.joshsoftware.templateDrivenDocumentService.entity.DraftTemplate;
 import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStage;
 import com.joshsoftware.templateDrivenDocumentService.enums.DraftTemplateStatus;
 import com.joshsoftware.templateDrivenDocumentService.exception.DraftChangedException;
-import com.joshsoftware.templateDrivenDocumentService.exception.DraftExistsException;
 import com.joshsoftware.templateDrivenDocumentService.exception.InvalidRequestException;
 import com.joshsoftware.templateDrivenDocumentService.exception.InvalidStateTransitionException;
 import com.joshsoftware.templateDrivenDocumentService.exception.InvalidUploadException;
@@ -33,7 +32,6 @@ import com.joshsoftware.templateDrivenDocumentService.service.admin.support.Draf
 import com.joshsoftware.templateDrivenDocumentService.service.admin.support.DraftVerifier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -54,8 +52,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class DraftServiceImpl implements DraftService {
-
-    private static final String ONE_OPEN_DRAFT = "uq_draft_templates_one_open";
 
     private final DraftTemplateRepository draftTemplateRepository;
     private final ActiveTemplateRepository activeTemplateRepository;
@@ -98,7 +94,7 @@ public class DraftServiceImpl implements DraftService {
         draft.setUpdatedBy(actor.username());
         draft.setUpdatedAt(now);
 
-        DraftTemplate saved = insert(draft);
+        DraftTemplate saved = draftTemplateRepository.saveAndFlush(draft);
         log.info("[DraftServiceImpl#create] draftId={} templateId={} copyOf={} by={}",
                 saved.getId(), saved.getTemplateId(), source == null ? null : source.getVersion(), actor.username());
         return mapper.toDraftResponse(saved, AdminDtoMapper.toSource(source), lookup.expectedVersion(saved), null,
@@ -177,26 +173,6 @@ public class DraftServiceImpl implements DraftService {
                 .orElseThrow(() -> new TemplateNotFoundException(copyFrom.getTemplateId(), copyFrom.getVersion()));
     }
 
-    // One open draft per templateId: checked first for a clear answer, and backed by uq_draft_templates_one_open
-    // when two creates race
-    private DraftTemplate insert(DraftTemplate draft) {
-        try {
-            return Objects.requireNonNull(transactionTemplate.execute(status -> {
-                draftTemplateRepository.findOpenByTemplateId(draft.getTemplateId()).ifPresent(open -> {
-                    throw new DraftExistsException(draft.getTemplateId(), open.getId());
-                });
-                return draftTemplateRepository.saveAndFlush(draft);
-            }));
-        } catch (DataIntegrityViolationException e) {
-            if (mentions(e, ONE_OPEN_DRAFT)) {
-                UUID openId = draftTemplateRepository.findOpenByTemplateId(draft.getTemplateId())
-                        .map(DraftTemplate::getId).orElse(null);
-                throw new DraftExistsException(draft.getTemplateId(), openId);
-            }
-            throw e;
-        }
-    }
-
     private static void requireEditable(DraftTemplate draft, String action) {
         if (!draft.getStage().isEditable()) {
             throw new InvalidStateTransitionException(
@@ -213,14 +189,5 @@ public class DraftServiceImpl implements DraftService {
 
     private OffsetDateTime now() {
         return OffsetDateTime.now(clock);
-    }
-
-    private static boolean mentions(Throwable e, String constraint) {
-        for (Throwable t = e; t != null; t = t.getCause()) {
-            if (t.getMessage() != null && t.getMessage().contains(constraint)) {
-                return true;
-            }
-        }
-        return false;
     }
 }

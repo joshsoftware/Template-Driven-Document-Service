@@ -45,7 +45,6 @@ public enum ErrorCode {
     TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "Template version not found"),
     DRAFT_NOT_FOUND(HttpStatus.NOT_FOUND, "Draft not found"),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Admin user not found"),
-    DRAFT_EXISTS(HttpStatus.CONFLICT, "The template already has an open draft"),
     DRAFT_CHANGED(HttpStatus.CONFLICT, "The draft was changed by someone else"),
     USER_EXISTS(HttpStatus.CONFLICT, "An admin user with this username already exists"),
     USER_CHANGED(HttpStatus.CONFLICT, "The admin user was changed by someone else"),

@@ -13,7 +13,6 @@ import com.joshsoftware.templateDrivenDocumentService.engine.generator.contract.
 import com.joshsoftware.templateDrivenDocumentService.engine.generator.render.RenderException;
 import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
 import com.joshsoftware.templateDrivenDocumentService.exception.AppException;
-import com.joshsoftware.templateDrivenDocumentService.exception.DraftExistsException;
 import com.joshsoftware.templateDrivenDocumentService.exception.TemplateInvalidException;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -83,14 +82,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleTemplateInvalid(TemplateInvalidException ex) {
         log.warn("[GlobalExceptionHandler#handleTemplateInvalid] errorCode={} detail={} issues={}",
                 ex.getErrorCode(), ex.getMessage(), ex.getIssues().size());
-        return buildAdmin(ex.getErrorCode(), ex.getIssues(), null);
-    }
-
-    // The template already has an open draft. Returns 409 with that draft's id.
-    @ExceptionHandler(DraftExistsException.class)
-    public ResponseEntity<ErrorResponse> handleDraftExists(DraftExistsException ex) {
-        log.warn("[GlobalExceptionHandler#handleDraftExists] errorCode={} detail={}", ex.getErrorCode(), ex.getMessage());
-        return buildAdmin(ex.getErrorCode(), null, ex.getDraftId());
+        return buildAdmin(ex.getErrorCode(), ex.getIssues());
     }
 
     // Our own exceptions. Status comes from the error code.
@@ -181,8 +173,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(code.httpStatus()).body(body);
     }
 
-    private ResponseEntity<ErrorResponse> buildAdmin(ErrorCode code, List<CheckIssueDTO> issues, UUID draftId) {
-        ErrorResponse body = ErrorResponse.ofAdmin(code, MDC.get(MdcConstants.REQUEST_ID), issues, draftId);
+    private ResponseEntity<ErrorResponse> buildAdmin(ErrorCode code, List<CheckIssueDTO> issues) {
+        ErrorResponse body = ErrorResponse.ofAdmin(code, MDC.get(MdcConstants.REQUEST_ID), issues);
         return ResponseEntity.status(code.httpStatus()).body(body);
     }
 

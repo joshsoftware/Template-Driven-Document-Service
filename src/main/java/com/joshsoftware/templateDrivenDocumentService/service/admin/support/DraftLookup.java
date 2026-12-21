@@ -43,7 +43,8 @@ public class DraftLookup {
         return draftTemplateRepository.lockById(id).orElseThrow(() -> new DraftNotFoundException(id.toString()));
     }
 
-    // The version publishing would give the draft now; null once it is published
+    // The version publishing would give the draft now; null once it is published. Open drafts of one
+    // templateId all show the same number: each takes the next free version when it is published
     public Integer expectedVersion(DraftTemplate draft) {
         return draft.getStage() == DraftTemplateStage.PUBLISHED ? null
                 : activeTemplateRepository.findHighestVersion(draft.getTemplateId()) + 1;
