@@ -75,7 +75,15 @@ public class ActiveTemplate {
 
     private OffsetDateTime activatedAt;
 
+    // Who last activated the version: the publisher at publish, then whoever activates it again
+    @Column(length = 100)
+    private String activatedBy;
+
     private OffsetDateTime deactivatedAt;
+
+    // Who last deactivated the version
+    @Column(length = 100)
+    private String deactivatedBy;
 
     // The draft this version was published from; null only for rows written before V2
     @Column(updatable = false)
