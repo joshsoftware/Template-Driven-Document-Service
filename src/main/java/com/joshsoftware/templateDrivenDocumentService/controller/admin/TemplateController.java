@@ -68,6 +68,7 @@ public class TemplateController {
     }
 
     @PostMapping("/{templateId}/versions/{version}/preview")
+    @RequiresRole({AdminRole.MAKER, AdminRole.CHECKER})
     public ResponseEntity<byte[]> previewVersion(@PathVariable String templateId, @PathVariable int version,
                                                  @Valid @RequestBody PreviewRequestDTO request) {
         log.info("[TemplateController#previewVersion] start templateId={} version={}", templateId, version);

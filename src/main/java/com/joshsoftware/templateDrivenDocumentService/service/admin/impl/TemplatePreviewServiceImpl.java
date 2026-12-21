@@ -17,6 +17,7 @@ import com.joshsoftware.templateDrivenDocumentService.exception.TemplateNotFound
 import com.joshsoftware.templateDrivenDocumentService.repository.ActiveTemplateRepository;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.TemplatePreviewService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.support.DraftLookup;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.support.DraftVerification;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.support.DraftVerifier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 // Runs the generate path's engine steps on a draft or a version without storing anything.
-// A draft must have all three parts PASS (checked again on its stored content), so unsafe HTML is never rendered.
+// The draft's parts are checked again on its stored content. Preview needs all three to PASS, so unsafe HTML is
+// never rendered; dry-run never renders, so it needs only mapping and contract.
 // A payload that breaks the contract is 422 DATA_CONTRACT_VIOLATION with the fields (preview) or listed (dry-run);
 // any other engine failure is 422 PREVIEW_FAILED.
 @Slf4j
@@ -48,12 +50,12 @@ public class TemplatePreviewServiceImpl implements TemplatePreviewService {
 
     @Override
     public byte[] previewDraft(String draftId, JsonNode payload) {
-        return render(draftDefinition(draftId), payload);
+        return render(draftDefinition(draftId, true), payload);
     }
 
     @Override
     public DryRunResponseDTO dryRunDraft(String draftId, JsonNode payload) {
-        return dryRun(draftDefinition(draftId), payload);
+        return dryRun(draftDefinition(draftId, false), payload);
     }
 
     @Override
@@ -66,15 +68,18 @@ public class TemplatePreviewServiceImpl implements TemplatePreviewService {
         return dryRun(versionDefinition(templateId, version), payload);
     }
 
-    private DocumentDefinition draftDefinition(String draftId) {
+    private DocumentDefinition draftDefinition(String draftId, boolean rendersHtml) {
         DraftTemplate draft = lookup.find(draftId);
-        if (!verifier.verify(draft).allPass()) {
+        DraftVerification verification = verifier.verify(draft);
+        if (rendersHtml ? !verification.allPass() : !verification.dataPartsPass()) {
             throw new PreviewFailedException("draftId=%s has a part that fails verification".formatted(draft.getId()));
         }
         // Preview only: the id and version are never stored
         Integer expected = lookup.expectedVersion(draft);
         int version = expected == null ? 1 : expected;
-        return load(() -> parser.parse(draft.getId(), draft.getTemplateId(), version, draft.getTemplateHtml(),
+        // A dry-run never reads the HTML, which may be missing; the definition only needs it non-null
+        String html = rendersHtml || draft.getTemplateHtml() != null ? draft.getTemplateHtml() : "";
+        return load(() -> parser.parse(draft.getId(), draft.getTemplateId(), version, html,
                 draft.getContractJson(), draft.getMappingJson()));
     }
 

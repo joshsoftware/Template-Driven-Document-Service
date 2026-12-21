@@ -110,7 +110,6 @@ public class DraftController {
     }
 
     @PostMapping("/{draftId}/dry-run")
-    @RequiresRole({AdminRole.MAKER, AdminRole.CHECKER})
     public ResponseEntity<ApiResponse<DryRunResponseDTO>> dryRunDraft(@PathVariable String draftId,
                                                                       @Valid @RequestBody PreviewRequestDTO request) {
         return ResponseEntity.ok(ApiResponse.success("Dry run",

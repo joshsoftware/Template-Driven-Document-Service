@@ -15,8 +15,12 @@ public record DraftVerification(VerificationStatus templateHtml, VerificationSta
     }
 
     public boolean allPass() {
-        return templateHtml == VerificationStatus.PASS && mapping == VerificationStatus.PASS
-                && contract == VerificationStatus.PASS;
+        return templateHtml == VerificationStatus.PASS && dataPartsPass();
+    }
+
+    // Mapping and contract: all a dry-run uses, since it never renders the HTML
+    public boolean dataPartsPass() {
+        return mapping == VerificationStatus.PASS && contract == VerificationStatus.PASS;
     }
 
     // Stores the statuses on the draft; the client never sets them
