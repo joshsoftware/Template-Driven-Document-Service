@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
-// Activate / deactivate (Template Admin LLD v2 §4.5). Locks every version of the templateId first, so these and
-// publish run one after the other. No checks: the content was verified and reviewed before publishing and can't change.
+// Activate / deactivate (Template Admin LLD v2 §4.5). Takes the templateId's advisory lock first, the same one
+// publish takes, so these and publish run one after the other. No checks: the content was verified and reviewed before publishing and can't change.
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -59,10 +59,10 @@ public class TemplateStatusServiceImpl implements TemplateStatusService {
         return mapper.toVersionSummary(saved);
     }
 
+    // Read after the lock is held, so the status checked is the one the last committed change left
     private ActiveTemplate lockVersion(String templateId, int version) {
-        return activeTemplateRepository.lockAllByTemplateId(templateId).stream()
-                .filter(t -> t.getVersion() == version)
-                .findFirst()
+        activeTemplateRepository.lockTemplateId(templateId);
+        return activeTemplateRepository.findByTemplateIdAndVersion(templateId, version)
                 .orElseThrow(() -> new TemplateNotFoundException(templateId, version));
     }
 }
