@@ -93,6 +93,11 @@ jobs:
           DB_PASSWORD: postgres
           REDIS_HOST: localhost
           REDIS_PORT: ${{ vars.LOCAL_REDIS_PORT || job.services.redis.ports['6379'] }}
+          # Required by S3StorageProperties (validated at startup). CI has no .env and no MinIO;
+          # tests mock the storage service, so these only have to bind and pass validation.
+          TDDS_STORAGE_S3_BUCKET: tdds-documents
+          TDDS_STORAGE_S3_ACCESS_KEY: ci-access-key
+          TDDS_STORAGE_S3_SECRET_KEY: ci-secret-key
 
       - name: Coverage summary
         if: always()
