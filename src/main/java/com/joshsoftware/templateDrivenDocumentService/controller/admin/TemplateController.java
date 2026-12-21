@@ -3,6 +3,8 @@ package com.joshsoftware.templateDrivenDocumentService.controller.admin;
 import com.joshsoftware.templateDrivenDocumentService.constants.AdminConstants;
 import com.joshsoftware.templateDrivenDocumentService.dto.ApiResponse;
 import com.joshsoftware.templateDrivenDocumentService.dto.PageResponseDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.request.admin.PreviewRequestDTO;
+import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.DryRunResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.TemplateDetailResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.TemplateSummaryResponseDTO;
 import com.joshsoftware.templateDrivenDocumentService.dto.response.admin.TemplateVersionResponseDTO;
@@ -11,19 +13,22 @@ import com.joshsoftware.templateDrivenDocumentService.enums.ActiveTemplateStatus
 import com.joshsoftware.templateDrivenDocumentService.enums.AdminRole;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.AdminPrincipal;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.RequiresRole;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.TemplatePreviewService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.TemplateQueryService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.TemplateStatusService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-// Published templates: list, versions, export, and activate / deactivate (Template Admin LLD v2 §4.5, §5).
+// Published templates: list, versions, export, preview, and activate / deactivate (Template Admin LLD v2 §4.5, §5).
 @Slf4j
 @RestController
 @RequestMapping(AdminConstants.ADMIN_BASE_PATH + "/templates")
@@ -32,6 +37,7 @@ public class TemplateController {
 
     private final TemplateQueryService templateQueryService;
     private final TemplateStatusService templateStatusService;
+    private final TemplatePreviewService templatePreviewService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponseDTO<TemplateSummaryResponseDTO>>> listTemplates(
@@ -59,6 +65,25 @@ public class TemplateController {
         log.info("[TemplateController#exportVersion] templateId={} version={}", templateId, version);
         TemplateQueryService.TemplateExport export = templateQueryService.export(templateId, version);
         return AdminResponses.zip(export.content(), export.fileName());
+    }
+
+    @PostMapping("/{templateId}/versions/{version}/preview")
+    @RequiresRole({AdminRole.MAKER, AdminRole.CHECKER})
+    public ResponseEntity<byte[]> previewVersion(@PathVariable String templateId, @PathVariable int version,
+                                                 @Valid @RequestBody PreviewRequestDTO request) {
+        log.info("[TemplateController#previewVersion] start templateId={} version={}", templateId, version);
+        byte[] pdf = templatePreviewService.previewVersion(templateId, version, request.getPayload());
+        log.info("[TemplateController#previewVersion] end templateId={} version={} bytes={}",
+                templateId, version, pdf.length);
+        return AdminResponses.pdf(pdf, "%s-v%d-preview.pdf".formatted(templateId, version));
+    }
+
+    @PostMapping("/{templateId}/versions/{version}/dry-run")
+    public ResponseEntity<ApiResponse<DryRunResponseDTO>> dryRunVersion(@PathVariable String templateId,
+                                                                        @PathVariable int version,
+                                                                        @Valid @RequestBody PreviewRequestDTO request) {
+        return ResponseEntity.ok(ApiResponse.success("Dry run",
+                templatePreviewService.dryRunVersion(templateId, version, request.getPayload())));
     }
 
     @PostMapping("/{templateId}/versions/{version}/activate")
