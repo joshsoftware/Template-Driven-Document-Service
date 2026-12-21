@@ -10,5 +10,6 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TemplateVersionSummaryDTO(UUID templateVersionId, String templateId, int version, String description,
                                         ActiveTemplateStatus status, String createdBy, OffsetDateTime createdAt,
-                                        OffsetDateTime activatedAt, OffsetDateTime deactivatedAt, UUID draftId) {
+                                        OffsetDateTime activatedAt, String activatedBy,
+                                        OffsetDateTime deactivatedAt, String deactivatedBy, UUID draftId) {
 }

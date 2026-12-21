@@ -80,7 +80,8 @@ public class AdminDtoMapper {
     public TemplateVersionSummaryDTO toVersionSummary(ActiveTemplate template) {
         return new TemplateVersionSummaryDTO(template.getId(), template.getTemplateId(), template.getVersion(),
                 template.getDescription(), template.getStatus(), template.getCreatedBy(), template.getCreatedAt(),
-                template.getActivatedAt(), template.getDeactivatedAt(), template.getDraftId());
+                template.getActivatedAt(), template.getActivatedBy(), template.getDeactivatedAt(),
+                template.getDeactivatedBy(), template.getDraftId());
     }
 
     public AdminUserResponseDTO toAdminUser(AdminUser user) {

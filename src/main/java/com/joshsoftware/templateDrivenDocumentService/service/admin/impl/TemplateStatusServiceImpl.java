@@ -37,6 +37,7 @@ public class TemplateStatusServiceImpl implements TemplateStatusService {
         }
         template.setStatus(ActiveTemplateStatus.ACTIVE);
         template.setActivatedAt(OffsetDateTime.now(clock));
+        template.setActivatedBy(actor.username());
         ActiveTemplate saved = activeTemplateRepository.saveAndFlush(template);
         log.info("[TemplateStatusServiceImpl#activate] templateId={} version={} by={}",
                 templateId, version, actor.username());
@@ -53,6 +54,7 @@ public class TemplateStatusServiceImpl implements TemplateStatusService {
         }
         template.setStatus(ActiveTemplateStatus.INACTIVE);
         template.setDeactivatedAt(OffsetDateTime.now(clock));
+        template.setDeactivatedBy(actor.username());
         ActiveTemplate saved = activeTemplateRepository.saveAndFlush(template);
         log.info("[TemplateStatusServiceImpl#deactivate] templateId={} version={} by={}",
                 templateId, version, actor.username());

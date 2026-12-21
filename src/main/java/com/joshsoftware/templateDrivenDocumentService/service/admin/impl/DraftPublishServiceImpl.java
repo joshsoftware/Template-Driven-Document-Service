@@ -63,6 +63,7 @@ public class DraftPublishServiceImpl implements DraftPublishService {
             active.setCreatedBy(publisher.username());
             active.setCreatedAt(now);
             active.setActivatedAt(now);
+            active.setActivatedBy(publisher.username());
             active.setDraftId(draft.getId());
             ActiveTemplate saved = activeTemplateRepository.saveAndFlush(active);
 

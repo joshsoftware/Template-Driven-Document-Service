@@ -30,14 +30,21 @@ class TemplateApiTest extends AdminApiTestSupport {
 
         as(maker, post(ADMIN + "/templates/" + templateId + "/versions/1/deactivate"), null)
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.errorCode").value("ROLE_REQUIRED"));
-        as(checker, post(ADMIN + "/templates/" + templateId + "/versions/1/deactivate"), null)
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("INACTIVE"));
+        as(makerChecker, post(ADMIN + "/templates/" + templateId + "/versions/1/deactivate"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("INACTIVE"))
+                .andExpect(jsonPath("$.data.deactivatedBy").value(makerChecker))
+                .andExpect(jsonPath("$.data.activatedBy").value(checker));
         assertThatThrownBy(() -> registry.get(templateId, 1)).isInstanceOf(ConfigNotFoundException.class);
         as(checker, post(ADMIN + "/templates/" + templateId + "/versions/1/deactivate"), null)
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("INVALID_STATE_TRANSITION"));
 
         as(checker, post(ADMIN + "/templates/" + templateId + "/versions/1/activate"), null)
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ACTIVE"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.activatedBy").value(checker))
+                .andExpect(jsonPath("$.data.deactivatedBy").value(makerChecker));
+        assertThat(jdbc.queryForMap("SELECT activated_by, deactivated_by FROM active_templates "
+                + "WHERE template_id = ? AND version = 1", templateId))
+                .containsEntry("activated_by", checker).containsEntry("deactivated_by", makerChecker);
         as(checker, post(ADMIN + "/templates/" + templateId + "/versions/1/activate"), null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ACTIVE"));
         assertThat(registry.get(templateId, 1).templateId()).isEqualTo(templateId);
@@ -56,6 +63,8 @@ class TemplateApiTest extends AdminApiTestSupport {
                 .andExpect(jsonPath("$.data.builtBy").value(maker))
                 .andExpect(jsonPath("$.data.reviewedBy").value(checker))
                 .andExpect(jsonPath("$.data.publishedBy").value(checker))
+                .andExpect(jsonPath("$.data.activatedBy").value(checker))
+                .andExpect(jsonPath("$.data.deactivatedBy").doesNotExist())
                 .andExpect(jsonPath("$.data.draftId").exists());
         as(maker, get(ADMIN + "/templates/" + templateId + "/versions/abc"), null)
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("INVALID_REQUEST"));
