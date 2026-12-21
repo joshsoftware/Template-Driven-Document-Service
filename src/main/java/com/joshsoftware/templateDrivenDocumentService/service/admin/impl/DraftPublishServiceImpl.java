@@ -25,7 +25,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 
-// Publish (Template Admin LLD v2 §4.4): lock the draft, then every version of its templateId, take the next
+// Publish (Template Admin LLD v2 §4.4): lock the draft, then its templateId, take the next
 // version number, insert the ACTIVE version and move the draft to PUBLISHED, all in one transaction.
 // Other ACTIVE versions are left alone: callers move to the new one by sending its version.
 @Slf4j
@@ -79,11 +79,11 @@ public class DraftPublishServiceImpl implements DraftPublishService {
         return result;
     }
 
-    // Locks the template's versions (FOR UPDATE) before reading the max, so two publishes can't take one number;
-    // uq_active_templates_template_id_version is the backstop
+    // Takes the templateId's advisory lock before reading the highest version, so two publishes, the first one
+    // included, can't take one number; uq_active_templates_template_id_version is the backstop
     private int nextVersion(String templateId) {
-        return activeTemplateRepository.lockAllByTemplateId(templateId).stream()
-                .mapToInt(ActiveTemplate::getVersion).max().orElse(0) + 1;
+        activeTemplateRepository.lockTemplateId(templateId);
+        return activeTemplateRepository.findHighestVersion(templateId) + 1;
     }
 
     // Last guard: the same load the generate path runs. Content can't have changed since approval.

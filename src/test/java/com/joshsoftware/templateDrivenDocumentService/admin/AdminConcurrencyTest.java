@@ -7,6 +7,7 @@ import com.joshsoftware.templateDrivenDocumentService.enums.ErrorCode;
 import com.joshsoftware.templateDrivenDocumentService.scheduler.DocumentExpiryScheduler;
 import com.joshsoftware.templateDrivenDocumentService.security.admin.AdminPrincipal;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.AdminUserService;
+import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftPublishService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftReviewService;
 import com.joshsoftware.templateDrivenDocumentService.service.admin.DraftService;
 import com.joshsoftware.templateDrivenDocumentService.support.Fixtures;
@@ -46,6 +47,8 @@ class AdminConcurrencyTest {
     @Autowired
     private DraftReviewService draftReviewService;
     @Autowired
+    private DraftPublishService draftPublishService;
+    @Autowired
     private AdminUserService adminUserService;
     @Autowired
     private JdbcTemplate jdbc;
@@ -72,6 +75,7 @@ class AdminConcurrencyTest {
     @AfterEach
     void cleanUp() {
         tx.executeWithoutResult(status -> {
+            jdbc.update("DELETE FROM active_templates WHERE template_id = ?", templateId);
             jdbc.update("DELETE FROM draft_templates WHERE template_id = ?", templateId);
             jdbc.execute("ALTER TABLE admin_users DISABLE TRIGGER trg_admin_users_guard");
             for (String username : usernames) {
@@ -107,6 +111,22 @@ class AdminConcurrencyTest {
                 .containsExactlyInAnyOrder(null, ErrorCode.INVALID_STATE_TRANSITION);
     }
 
+    // The template has no versions yet, so there is no row to lock: the advisory lock on the templateId
+    // makes the second publish wait and take version 2
+    @Test
+    void twoFirstPublishesOfOneTemplateTakeVersionsOneAndTwo() throws Exception {
+        String first = approvedDraft(maker1, checker1);
+        String second = approvedDraft(maker2, checker2);
+
+        List<Outcome> outcomes = race(
+                () -> draftPublishService.publish(first, checker1),
+                () -> draftPublishService.publish(second, checker2));
+
+        assertThat(outcomes).extracting(Outcome::error).containsExactly(null, null);
+        assertThat(jdbc.queryForList("SELECT version FROM active_templates WHERE template_id = ? ORDER BY version",
+                Integer.class, templateId)).containsExactly(1, 2);
+    }
+
     @Test
     void twoUserAdminsDisablingEachOtherLeaveOne() throws Exception {
         assumeTrue(jdbc.queryForObject("""
@@ -121,6 +141,13 @@ class AdminConcurrencyTest {
                 () -> adminUserService.disable(a.username(), b));
 
         assertThat(outcomes).extracting(Outcome::error).containsExactlyInAnyOrder(null, ErrorCode.LAST_USER_ADMIN);
+    }
+
+    private String approvedDraft(AdminPrincipal maker, AdminPrincipal checker) {
+        String draftId = draftService.create(newDraft(), maker).draftId().toString();
+        draftReviewService.submit(draftId, 0, maker);
+        draftReviewService.approve(draftId, null, checker);
+        return draftId;
     }
 
     private CreateDraftRequestDTO newDraft() {
