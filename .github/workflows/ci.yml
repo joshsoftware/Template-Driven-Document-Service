@@ -17,6 +17,11 @@ permissions:
 env:
   JAVA_VERSION: "21"
 
+# The Java service lives in backend/
+defaults:
+  run:
+    working-directory: backend
+
 jobs:
   build:
     name: Build (Gradle)
@@ -112,7 +117,7 @@ jobs:
         with:
           name: test-and-coverage-reports
           path: |
-            build/reports/tests/test
-            build/test-results/test
-            build/reports/jacoco/test
+            backend/build/reports/tests/test
+            backend/build/test-results/test
+            backend/build/reports/jacoco/test
           if-no-files-found: ignore

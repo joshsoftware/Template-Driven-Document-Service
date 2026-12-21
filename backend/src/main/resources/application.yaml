@@ -2,8 +2,10 @@ spring:
   application:
     name: template-driven-document-service
   config:
-    # Load .env from the working directory when present. Real environment variables take precedence.
-    import: optional:file:.env[.properties]
+    # Load .env from the working directory, else the repo root (bootRun runs in backend/). Real env vars win.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE}
   jackson:

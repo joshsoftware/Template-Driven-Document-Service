@@ -1,6 +1,6 @@
 # Local stack for development and testing. bootRun and the Docker app use the same .env, unchanged:
 # Postgres is the one on the host (DB_URL), Redis and MinIO run here on localhost ports.
-#   Dependencies only (app runs on the host with ./gradlew bootRun):  docker compose up -d
+#   Dependencies only (app runs on the host with cd backend && ./gradlew bootRun):  docker compose up -d
 #   Full stack, app in Docker:                                         docker compose --profile app up -d --build
 # Every setting and credential comes from .env (see .env.example); nothing is hard-coded here.
 #
@@ -66,7 +66,7 @@ services:
   # and it listens on the host's PORT directly. Linux (or Docker Desktop with host networking).
   app:
     profiles: ["app"]
-    build: .
+    build: ./backend
     image: tdds-app:local
     network_mode: host
     depends_on:
