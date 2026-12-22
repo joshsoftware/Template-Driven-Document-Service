@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+stats.html
+
+# Playwright
+test-results/
+playwright-report/
+
+# Environment: only the sample is committed
+.env.local
+.env.*.local
+
+# Logs and editor files
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+
+# The env sample is committed (the root .gitignore hides .env.*)
+!.env.local.sample

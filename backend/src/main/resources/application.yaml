@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: template-driven-document-service
+  config:
+    # Load .env from the working directory, else the repo root (bootRun runs in backend/). Real env vars win.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE}
+  jackson:
+    deserialization:
+      # Read JSON decimals as BigDecimal, not Double, so amounts keep their exact value and scale.
+      use-big-decimal-for-floats: true
+      # Reject request fields the DTO does not declare (Spring Boot ignores them by default).
+      # payload is a JsonNode, so fields inside it are still free and are checked by the data contract.
+      fail-on-unknown-properties: true
+    read:
+      # Reject JSON with a repeated key (e.g. "channel" twice) instead of silently keeping the last value.
+      # Applies at every level, payload included. The request then gives 400 INVALID_REQUEST.
+      strict-duplicate-detection: true
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+    baseline-on-migrate: false
+    
+tdds:
+  engine:
+    # Zone for "today" in documents (statement date, generated at)
+    zone: ${TDDS_ENGINE_ZONE:Asia/Kolkata}
+  admin:
+    # First USER_ADMIN, created at startup only when there is no active one, with a login email and a one-time
+    # password they must change at first login. Leave all three unset after the first deployment.
+    bootstrap-user-admin: ${TDDS_ADMIN_BOOTSTRAP_USER_ADMIN:}
+    bootstrap-email: ${TDDS_ADMIN_BOOTSTRAP_EMAIL:}
+    bootstrap-password: ${TDDS_ADMIN_BOOTSTRAP_PASSWORD:}
+    jwt:
+      # HS256 signing secret, at least 32 bytes. Required on staging and production (no default there).
+      secret: ${TDDS_ADMIN_JWT_SECRET:}
+      # How long an access token from POST /api/v1/admin/auth/login is valid
+      ttl: ${TDDS_ADMIN_JWT_TTL:1h}
+    login:
+      # Wrong passwords in a row before the user is locked out, and for how long
+      max-failed-attempts: ${TDDS_ADMIN_LOGIN_MAX_FAILED_ATTEMPTS:5}
+      lock-duration: ${TDDS_ADMIN_LOGIN_LOCK_DURATION:15m}
+  storage:
+    # Generated PDFs. MinIO in development, AWS S3 on staging and production (see the profile files).
+    s3:
+      bucket: ${TDDS_STORAGE_S3_BUCKET}
+      region: ${TDDS_STORAGE_S3_REGION:ap-south-1}
+      api-call-timeout: ${TDDS_STORAGE_S3_API_CALL_TIMEOUT:30s}
+  builder:
+    # Largest template fields or sample payload file the mapping builder reads
+    max-upload-size: ${TDDS_BUILDER_MAX_UPLOAD_SIZE:1MB}
+
+server:
+  port: ${PORT:8080}
+logging:
+  pattern:
+    # Adds the MDC request id and job id (set by RequestIdFilter) to every log line,
+    # and the admin user on admin requests (set by AdminAuthInterceptor from the access token).
+    correlation: "[requestId=%X{requestId:-} jobId=%X{jobId:-} adminUser=%X{adminUser:-}] "

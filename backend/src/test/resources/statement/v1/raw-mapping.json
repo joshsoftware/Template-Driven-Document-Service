@@ -1,0 +1,34 @@
+{
+  "dateFormats": { "date": "yyyyMMdd", "datetime": "yyyy-MM-dd'T'HH:mm:ss" },
+  "filters": {
+    "address": { "AddressType": "Resedential Address" }
+  },
+  "fields": {
+    "accountNumber": "AccountDetails.AccountId",
+    "periodFrom": "StatementPeriod.FromDate",
+    "periodTo": "StatementPeriod.ToDate",
+    "transactions[].transactionDate": "AccountStatement[].TransactionDate",
+    "transactions[].valueDate": "AccountStatement[].ValueDate",
+    "transactions[].description": "AccountStatement[].Desc",
+    "transactions[].amount": "AccountStatement[].TransactionAmount",
+    "transactions[].drCr": "AccountStatement[].CodeDRCR",
+    "transactions[].balance": "AccountStatement[].RunningBalance",
+    "customerName": "CustomerDetails.CustomerName",
+    "address.lines": "CustomerDetails.AddressDetails[].AddressLine",
+    "address.city": "CustomerDetails.AddressDetails[].City",
+    "address.state": "CustomerDetails.AddressDetails[].State",
+    "address.pinCode": "CustomerDetails.AddressDetails[].PinCode",
+    "address.country": "CustomerDetails.AddressDetails[].Country",
+    "customerId": "CustomerDetails.CustomerId",
+    "accountType": "AccountDetails.AccountType",
+    "branchDetails": "AccountDetails.BranchName",
+    "ifsc": "AccountDetails.IFSC",
+    "micrCode": "AccountDetails.MICR",
+    "statementDate": "TODAY",
+    "generatedAt": "NOW",
+    "openingBalance": "AccountSummary.OpeningBalance",
+    "totalCredits": "AccountSummary.TotalCredits",
+    "totalDebits": "AccountSummary.TotalDebits",
+    "closingBalance": "AccountSummary.ClosingBalance"
+  }
+}
