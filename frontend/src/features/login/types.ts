@@ -1,4 +1,5 @@
 import type { AdminRole } from '@/constants/permissions';
+import type { ApiResponse } from '@/types/api';
 
 // POST /api/v1/admin/auth/login (backend LoginRequestDTO)
 export interface ILoginRequest {
@@ -23,9 +24,4 @@ export interface ILoginResponseData {
   user: ILoginUser;
 }
 
-// Backend ApiResponse envelope
-export interface ILoginResponse {
-  message: string;
-  statusCode: number;
-  data: ILoginResponseData;
-}
+export type ILoginResponse = ApiResponse<ILoginResponseData>;
