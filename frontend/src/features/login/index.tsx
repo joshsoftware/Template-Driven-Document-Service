@@ -3,6 +3,7 @@ import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '@/api/axiosInstance';
+import { Banner } from '@/components/common/Banner';
 import { ROUTES } from '@/constants/routes';
 import { setAuthToken } from '@/lib/http';
 import { useSessionStore } from '@/stores';
@@ -48,13 +49,9 @@ export default function LoginPage(): ReactElement {
         </h1>
         <p className="mb-6 mt-1.5 text-sm text-text-tertiary">{t('login.subtitle')}</p>
         {mustChangePassword ? (
-          <p
-            role="status"
-            className="flex items-start gap-2.5 rounded-control border border-warning-border bg-warning-bg px-3.5 py-3 text-[13px] leading-normal text-warning-fg"
-          >
-            <LockIcon aria-hidden size={16} className="mt-0.5 flex-none text-warning" />
-            <span>{t('login.passwordChangeRequired')}</span>
-          </p>
+          <Banner tone="warning" icon={LockIcon}>
+            {t('login.passwordChangeRequired')}
+          </Banner>
         ) : (
           <LoginForm onLoggedIn={onLoggedIn} />
         )}

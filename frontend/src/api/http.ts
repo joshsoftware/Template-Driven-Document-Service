@@ -47,3 +47,17 @@ export async function DELETE<TResponse>(
   const { data } = await axiosInstance.delete<TResponse>(url, config);
   return data;
 }
+
+// For endpoints that answer with a file, such as the PDF preview. Errors still come back as JSON
+export async function POST_FILE<TRequest>(
+  url: string,
+  payload?: TRequest,
+  config?: AxiosRequestConfig,
+): Promise<Blob> {
+  const { data } = await axiosInstance.post<Blob>(url, payload, {
+    ...config,
+    responseType: 'blob',
+    headers: { Accept: 'application/pdf, application/json', ...config?.headers },
+  });
+  return data;
+}

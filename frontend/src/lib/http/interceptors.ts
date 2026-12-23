@@ -35,6 +35,25 @@ export function toApiError(error: unknown): ApiError {
   });
 }
 
+function readBlobText(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Unreadable response'));
+    reader.readAsText(blob);
+  });
+}
+
+// A failed file request carries its JSON error body as a Blob; parse it so toApiError can read it
+async function parseBlobErrorBody(error: unknown): Promise<void> {
+  if (!isAxiosError(error) || !(error.response?.data instanceof Blob)) return;
+  try {
+    error.response.data = JSON.parse(await readBlobText(error.response.data));
+  } catch {
+    error.response.data = undefined;
+  }
+}
+
 export interface InterceptorOptions {
   authHeaderName: string;
   onUnauthorized: () => void;
@@ -50,7 +69,8 @@ export function attachInterceptors(instance: AxiosInstance, options: Interceptor
 
   instance.interceptors.response.use(
     (response) => response,
-    (error: unknown) => {
+    async (error: unknown) => {
+      await parseBlobErrorBody(error);
       const apiError = toApiError(error);
       // Only a request that carried a token means the session ended; a failed login is also 401
       const sentToken =
@@ -59,7 +79,7 @@ export function attachInterceptors(instance: AxiosInstance, options: Interceptor
         options.clearAuthToken(instance);
         options.onUnauthorized();
       }
-      return Promise.reject(apiError);
+      throw apiError;
     },
   );
 }

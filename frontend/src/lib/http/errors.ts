@@ -74,3 +74,10 @@ export function toSafeView(error: unknown, t: TFunction): SafeErrorView {
     description: ref ? `${description} ${t('errors.ref', { ref })}` : description,
   };
 }
+
+// A feature's own message for the error code (errorKeyPrefix.CODE), else the generic safe message
+export function toErrorMessage(error: unknown, t: TFunction, errorKeyPrefix: string): string {
+  const errorCode = isApiError(error) ? error.errorCode : undefined;
+  const key = `${errorKeyPrefix}.${errorCode ?? ''}`;
+  return errorCode && t(key) !== key ? t(key) : toSafeView(error, t).description;
+}

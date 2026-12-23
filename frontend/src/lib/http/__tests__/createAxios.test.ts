@@ -65,6 +65,24 @@ describe('createAxios', () => {
     });
   });
 
+  it('reads the JSON error body of a failed file request', async () => {
+    const { instance } = setup();
+    respondWith(
+      instance,
+      404,
+      new Blob([JSON.stringify({ errorCode: 'DRAFT_NOT_FOUND', requestId: 'req-2' })]),
+    );
+    const error = await instance.post('/preview').catch((e: unknown) => e);
+    expect(error).toMatchObject({ errorCode: 'DRAFT_NOT_FOUND', ref: 'req-2' });
+  });
+
+  it('keeps the status when a failed file request has no JSON body', async () => {
+    const { instance } = setup();
+    respondWith(instance, 502, new Blob(['<html>']));
+    const error = await instance.post('/preview').catch((e: unknown) => e);
+    expect(error).toMatchObject({ kind: 'server_error', status: 502, errorCode: undefined });
+  });
+
   it('ends the session on a 401 when the request carried a token', async () => {
     const { instance, onUnauthorized } = setup();
     setAuthToken(instance, 'abc');
