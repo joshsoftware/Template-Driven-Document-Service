@@ -37,7 +37,7 @@ src/
 ├── components/   bfsi/ (PIIMaskedDisplay), common/ (Button, Banner, Card, form fields, DataTable, Tabs, ConfirmModal...), templates/ (StageBadge, CheckList, FileCard, DocumentPreview), ui/ (shadcn, added on demand)
 ├── constants/    endPoints, queryKeys, routes, permissions, templateStages, statusCodes, regex
 ├── features/     one folder per feature; login/ is the reference
-├── i18n/         i18next setup, translations/en.json and hi.json
+├── i18n/         i18next setup, translations/en.json
 ├── layouts/      PublicLayout, AppLayout (chrome only)
 ├── lib/          encryption/ (Web Crypto), http/ (axios factory, ApiError, safe errors), pii/ (masking, validators), utils/
 ├── routes/       route table and ProtectedRoute

@@ -17,7 +17,7 @@ React 19 + TypeScript (strict) + Vite 8 app in `frontend/`; npm only. See README
 - **Routes:** every signed-in page is wrapped in `<ProtectedRoute permission="...">`; permissions per backend role are in `@/constants/permissions`. The backend checks every call again.
 - **PII:** PAN, Aadhaar, account, mobile and email are only rendered through `<PIIMaskedDisplay>`; never logged (`console.*`), never in localStorage. Sensitive inputs use `FormInput isSensitive`. No card data in HTML inputs.
 - **Crypto:** only through `@/lib/encryption` (Web Crypto: AES-GCM, RSA-OAEP, PBKDF2, envelope). Never encrypt passwords or tokens client-side.
-- **Text:** all user-facing strings go through `t()`, with every key in `en.json` and `hi.json` (untranslated Hindi as `[hi:TODO] <english>`; a test checks the keys match).
+- **Text:** all user-facing strings go through `t()`, with their keys in `en.json`. The app is English only.
 - **Types:** API request/response shapes are interfaces in the feature's `types.ts`, matching the backend DTOs; no `any`. No `dangerouslySetInnerHTML`.
 - **Assets:** imported files under `src/assets/`, rendered with `components/common/Image`; fixed-URL files in `public/`.
 
