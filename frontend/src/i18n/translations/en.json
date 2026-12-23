@@ -68,7 +68,8 @@
   "common": {
     "breadcrumbs": "Breadcrumbs",
     "cancel": "Cancel",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "retry": "Try again"
   },
   "nav": {
     "label": "Main",
@@ -92,6 +93,68 @@
     "checks": {
       "passed": "Passed",
       "failed": "Failed"
+    }
+  },
+  "draftBuilder": {
+    "breadcrumb": "Draft",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saveAndContinue": "Save and continue",
+    "savedAt": "Saved {{time}}",
+    "unsavedChanges": "Unsaved changes",
+    "back": "Back",
+    "backToDashboard": "Back to dashboard",
+    "reload": "Load latest version",
+    "steps": {
+      "label": "Builder steps",
+      "details": "Details",
+      "design": "Design",
+      "dataFiles": "Data files",
+      "mapFields": "Map fields",
+      "preview": "Preview & send"
+    },
+    "stepStatus": {
+      "done": "Done",
+      "descriptionNeeded": "Description needed",
+      "notAdded": "Not added yet",
+      "checksPassed": "Checks passed",
+      "checksFailed": "Needs fixing"
+    },
+    "readOnly": {
+      "role": "Only template authors can change a draft.",
+      "stage": "This draft has been sent for approval, so it can't be changed."
+    },
+    "details": {
+      "title": "Template details",
+      "subtitle": "How people find this template. The ID is what the bank's systems send to ask for it.",
+      "templateId": "Template ID",
+      "templateIdHint": "Can't change. It's fixed once a draft exists.",
+      "templateIdHintCopy": "Can't change. It's fixed once a draft exists, and this one is a copy of v{{version}}.",
+      "versionWhenPublished": "Version when published",
+      "otherVersionsStay": "Versions already live stay live",
+      "description": "Description",
+      "descriptionHint": "Shown in template lists and to the reviewer.",
+      "descriptionNeeded": "Needed before you can send the draft for approval."
+    },
+    "source": {
+      "title": "Where this draft came from",
+      "copyOf": "Copy of v{{version}}",
+      "copyBody": "The design and field connections came with it. Change them in the next steps; v{{version}} itself never changes.",
+      "new": "New template",
+      "newBody": "Started from scratch. Add the design and connect its fields in the next steps."
+    },
+    "discard": {
+      "action": "Discard draft",
+      "title": "Discard this draft?",
+      "body": "The draft of {{templateId}} is deleted for everyone. This can't be undone. Published versions stay as they are."
+    },
+    "validation": {
+      "descriptionTooLong": "Keep it to 500 characters."
+    },
+    "errors": {
+      "DRAFT_NOT_FOUND": "This draft doesn't exist. It may have been discarded.",
+      "DRAFT_CHANGED": "Someone else changed this draft, so yours wasn't saved. Copy any text you want to keep, load the latest version and make your change again.",
+      "INVALID_STATE_TRANSITION": "This draft has moved on and can't be changed any more. Reload the page to see where it is."
     }
   }
 }
