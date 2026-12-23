@@ -64,5 +64,10 @@
       "ADMIN_USER_NOT_ALLOWED": "[hi:TODO] This account can't sign in. Contact your administrator."
     },
     "passwordChangeRequired": "[hi:TODO] You must change your password before continuing. Password change isn't available in this app yet; contact your administrator."
+  },
+  "common": {
+    "breadcrumbs": "[hi:TODO] Breadcrumbs",
+    "cancel": "[hi:TODO] Cancel",
+    "loading": "[hi:TODO] Loading…"
   }
 }

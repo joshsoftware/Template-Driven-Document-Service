@@ -44,8 +44,12 @@
     "subtitle": "Use your admin account to manage document templates.",
     "form": {
       "fields": {
-        "email": { "label": "Email" },
-        "password": { "label": "Password" }
+        "email": {
+          "label": "Email"
+        },
+        "password": {
+          "label": "Password"
+        }
       },
       "submit": "Sign in",
       "submitting": "Signing in…"
@@ -60,5 +64,10 @@
       "ADMIN_USER_NOT_ALLOWED": "This account can't sign in. Contact your administrator."
     },
     "passwordChangeRequired": "You must change your password before continuing. Password change isn't available in this app yet; contact your administrator."
+  },
+  "common": {
+    "breadcrumbs": "Breadcrumbs",
+    "cancel": "Cancel",
+    "loading": "Loading…"
   }
 }
