@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleAlertIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Banner } from '@/components/common/Banner';
+import { Button } from '@/components/common/Button';
 import { FormInput } from '@/components/common/FormInput';
 import { toErrorMessage } from '@/lib/http';
 import { useLogin } from '../hooks/useLogin';
@@ -44,22 +45,10 @@ export function LoginForm({ onLoggedIn }: LoginFormProps): ReactElement {
         label={t('login.form.fields.password.label')}
         isRequired
       />
-      {error && (
-        <p
-          role="alert"
-          className="flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-bg px-3.5 py-3 text-[13px] leading-normal text-danger-fg"
-        >
-          <CircleAlertIcon aria-hidden size={16} className="mt-0.5 flex-none text-danger" />
-          <span>{toErrorMessage(error, t, 'login.errors')}</span>
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-[18px] text-sm font-semibold text-text-inverse hover:bg-accent-hover active:bg-accent-pressed disabled:cursor-not-allowed disabled:bg-accent-disabled"
-      >
+      {error && <Banner tone="danger">{toErrorMessage(error, t, 'login.errors')}</Banner>}
+      <Button type="submit" disabled={isPending} className="mt-3">
         {isPending ? t('login.form.submitting') : t('login.form.submit')}
-      </button>
+      </Button>
     </form>
   );
 }
