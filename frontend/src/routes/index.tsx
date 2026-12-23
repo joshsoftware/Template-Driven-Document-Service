@@ -9,6 +9,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 
 const LoginPage = lazy(() => import('@/features/login'));
 const HomePage = lazy(() => import('@/app/HomePage'));
+const DraftBuilderPage = lazy(() => import('@/features/draft-builder'));
 
 export function AppRoutes(): ReactElement {
   return (
@@ -23,6 +24,14 @@ export function AppRoutes(): ReactElement {
             element={
               <ProtectedRoute permission={PERMISSIONS.SELF_PROFILE}>
                 <HomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.draftBuilder}
+            element={
+              <ProtectedRoute permission={PERMISSIONS.TEMPLATES_VIEW}>
+                <DraftBuilderPage />
               </ProtectedRoute>
             }
           />
