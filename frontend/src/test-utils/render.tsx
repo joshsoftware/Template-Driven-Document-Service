@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 // A fresh client per test: no cache shared between tests, no retries
 export function createTestQueryClient(): QueryClient {
@@ -30,9 +30,10 @@ export function renderWithProviders(
   { route = '/', ...options }: RenderWithProvidersOptions = {},
 ): RenderResult & { queryClient: QueryClient } {
   const queryClient = createTestQueryClient();
+  const router = createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [route] });
   const result = render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>,
     options,
   );

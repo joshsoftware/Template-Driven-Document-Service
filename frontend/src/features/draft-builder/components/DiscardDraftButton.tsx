@@ -5,6 +5,7 @@ import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/common/Button';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { ROUTES } from '@/constants/routes';
+import { LEAVE_WITHOUT_ASKING } from '@/hooks/useUnsavedChangesGuard';
 import { toErrorMessage } from '@/lib/http';
 import { useDiscardDraft } from '../hooks/useDiscardDraft';
 import type { IDraft } from '../types';
@@ -29,7 +30,9 @@ export function DiscardDraftButton({ draft }: { draft: IDraft }): ReactElement {
         isOpen={isOpen}
         onClose={close}
         onConfirm={() =>
-          mutate(undefined, { onSuccess: () => navigate(ROUTES.home, { replace: true }) })
+          mutate(undefined, {
+            onSuccess: () => navigate(ROUTES.home, { replace: true, state: LEAVE_WITHOUT_ASKING }),
+          })
         }
         title={t('draftBuilder.discard.title')}
         description={t('draftBuilder.discard.body', { templateId: draft.templateId })}

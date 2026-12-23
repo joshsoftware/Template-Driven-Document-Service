@@ -8,6 +8,7 @@ import { PERMISSIONS, permissionsFor } from '@/constants/permissions';
 import { BUILDER_STEP_PATHS, builderStepPath, ROUTES } from '@/constants/routes';
 import { toErrorMessage } from '@/lib/http';
 import { useSessionStore } from '@/stores';
+import { DesignStep } from './components/DesignStep';
 import { DetailsStep } from './components/DetailsStep';
 import { useDraft } from './hooks/useDraft';
 
@@ -52,6 +53,12 @@ export default function DraftBuilderPage(): ReactElement {
         path={BUILDER_STEP_PATHS.details}
         element={
           <DetailsStep key={draftId} draft={draft} canEdit={canEdit} onReload={() => refetch()} />
+        }
+      />
+      <Route
+        path={BUILDER_STEP_PATHS.design}
+        element={
+          <DesignStep key={draftId} draft={draft} canEdit={canEdit} onReload={() => refetch()} />
         }
       />
       <Route
