@@ -4,12 +4,12 @@ import { DataTable, type DataTableColumn } from '../DataTable';
 
 interface FieldRow {
   path: string;
-  kind: string;
+  fieldType: string;
 }
 
 const COLUMNS: DataTableColumn<FieldRow>[] = [
   { id: 'path', header: 'Field', renderCell: (row) => row.path, isRowHeader: true },
-  { id: 'kind', header: 'Kind', renderCell: (row) => row.kind },
+  { id: 'fieldType', header: 'Type', renderCell: (row) => row.fieldType },
 ];
 
 function renderTable(rows: FieldRow[], isLoading = false) {
@@ -27,7 +27,7 @@ function renderTable(rows: FieldRow[], isLoading = false) {
 
 describe('DataTable', () => {
   it('names each row by its header cell', () => {
-    renderTable([{ path: 'customerName', kind: 'Value' }]);
+    renderTable([{ path: 'customerName', fieldType: 'Value' }]);
     expect(screen.getByRole('table', { name: 'Fields' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: 'customerName' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Value' })).toBeInTheDocument();
