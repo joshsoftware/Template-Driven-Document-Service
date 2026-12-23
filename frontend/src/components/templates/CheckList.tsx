@@ -7,7 +7,7 @@ export interface CheckResult {
   id: string;
   name: string;
   isPassed: boolean;
-  detail?: string;
+  detail?: ReactNode;
   // The backend rule name, shown for support
   ruleCode?: string;
   // Such as a link to the step that fixes it
@@ -39,14 +39,14 @@ export function CheckList({ checks }: { checks: readonly CheckResult[] }): React
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-text-primary">{check.name}</p>
               {check.detail && (
-                <p
+                <div
                   className={cn(
                     'mt-0.5 break-words text-[13px]',
                     check.isPassed ? 'text-text-tertiary' : 'text-danger-fg',
                   )}
                 >
                   {check.detail}
-                </p>
+                </div>
               )}
             </div>
             {check.ruleCode && (

@@ -50,3 +50,25 @@ export interface ISaveDraftRequest {
 
 // The parts a step can change
 export type IDraftChanges = Partial<Omit<ISaveDraftRequest, 'lockVersion'>>;
+
+// Backend CheckHtmlRequestDTO
+export interface ICheckHtmlRequest {
+  templateHtml: string;
+}
+
+// Backend CheckIssueDTO; location is an element path, or a line and column when the HTML can't be read
+export interface ICheckIssue {
+  severity: 'ERROR' | 'WARNING';
+  step: string;
+  location: string;
+  rule: string;
+  message: string;
+}
+
+// Backend CheckHtmlResponseDTO
+export interface ICheckHtmlResult {
+  pass: boolean;
+  issues: ICheckIssue[];
+}
+
+export type ICheckHtmlResponse = ApiResponse<ICheckHtmlResult>;

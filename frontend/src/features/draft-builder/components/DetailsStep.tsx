@@ -8,6 +8,7 @@ import { Card } from '@/components/common/Card';
 import { describedByOf, formControlClassName } from '@/components/common/formControl';
 import { FormField } from '@/components/common/FormField';
 import { FormTextarea } from '@/components/common/FormTextarea';
+import { LEAVE_WITHOUT_ASKING } from '@/hooks/useUnsavedChangesGuard';
 import { useSaveDraft } from '../hooks/useSaveDraft';
 import type { IDraft } from '../types';
 import { DESCRIPTION_MAX_LENGTH, detailsSchema, type IDetailsFormValues } from '../utils';
@@ -47,7 +48,7 @@ export function DetailsStep({ draft, canEdit, onReload }: DetailsStepProps): Rea
           onSuccess: ({ data }) => {
             // Needed when only spaces changed: the stored text is the same, so values stays the same
             resetForm({ description: data.description ?? '' });
-            if (nextPath) navigate(nextPath);
+            if (nextPath) navigate(nextPath, { state: LEAVE_WITHOUT_ASKING });
           },
         },
       ),

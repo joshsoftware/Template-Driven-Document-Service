@@ -5,3 +5,9 @@ export const draftKeys = {
   details: () => [...draftKeys.all, 'detail'] as const,
   detail: (draftId: string) => [...draftKeys.details(), draftId] as const,
 };
+
+export const builderKeys = {
+  all: ['builder'] as const,
+  // sourceId names the HTML version: the HTML itself is too large for a key
+  htmlCheck: (sourceId: string) => [...builderKeys.all, 'html-check', sourceId] as const,
+};

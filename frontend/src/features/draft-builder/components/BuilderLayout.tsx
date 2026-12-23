@@ -16,6 +16,7 @@ import type { IDraft } from '../types';
 import { templateStageOf } from '../utils';
 import { BuilderStepper } from './BuilderStepper';
 import { DiscardDraftButton } from './DiscardDraftButton';
+import { UnsavedChangesModal } from './UnsavedChangesModal';
 
 interface BuilderLayoutProps {
   draft: IDraft;
@@ -110,6 +111,7 @@ export function BuilderLayout({
         </Banner>
       )}
       {children}
+      <UnsavedChangesModal hasUnsavedChanges={hasUnsavedChanges} />
       <div className="flex flex-wrap items-center gap-3">
         <ButtonLink variant="secondary" to={previousPath ?? ROUTES.home}>
           <ChevronLeftIcon aria-hidden size={16} />

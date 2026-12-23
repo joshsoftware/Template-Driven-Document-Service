@@ -7,6 +7,7 @@ vi.mock('../services', () => ({
   getDraftService: vi.fn(),
   saveDraftService: vi.fn(),
   discardDraftService: vi.fn(),
+  checkHtmlService: vi.fn(),
 }));
 
 import { ERROR_CODE } from '@/constants/errorCodes';
@@ -16,7 +17,12 @@ import { ApiError } from '@/lib/http';
 import { resetAllStores, useSessionStore } from '@/stores';
 import { renderWithProviders } from '@/test-utils/render';
 import DraftBuilderPage from '../index';
-import { discardDraftService, getDraftService, saveDraftService } from '../services';
+import {
+  checkHtmlService,
+  discardDraftService,
+  getDraftService,
+  saveDraftService,
+} from '../services';
 import type { IDraft } from '../types';
 import { draftResponse } from './draftFixture';
 
@@ -55,7 +61,7 @@ describe('DraftBuilderPage details step', () => {
   });
 
   it('opens Details for a step that has no page', async () => {
-    openDraft({}, 'MAKER', 'design');
+    openDraft({}, 'MAKER', 'data-files');
     expect(await descriptionBox()).toBeInTheDocument();
   });
 
@@ -119,6 +125,20 @@ describe('DraftBuilderPage details step', () => {
     await user.click(screen.getByRole('button', { name: 'Load latest version' }));
     await waitFor(async () => expect(await descriptionBox()).toHaveValue('Theirs'));
     expect(screen.queryByText(/Someone else changed this draft/)).not.toBeInTheDocument();
+  });
+
+  it('goes to the Design step after Save and continue, without asking', async () => {
+    const user = userEvent.setup();
+    openDraft();
+    vi.mocked(checkHtmlService).mockReturnValue(new Promise(() => {}));
+    vi.mocked(saveDraftService).mockResolvedValueOnce(
+      draftResponse({ description: 'New text', lockVersion: 4 }),
+    );
+    await user.clear(await descriptionBox());
+    await user.type(await descriptionBox(), 'New text');
+    await user.click(screen.getByRole('button', { name: 'Save and continue' }));
+    expect(await screen.findByRole('heading', { name: 'Design file' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('discards only after confirming, then leaves the builder', async () => {

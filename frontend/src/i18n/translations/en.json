@@ -154,7 +154,53 @@
     "errors": {
       "DRAFT_NOT_FOUND": "This draft doesn't exist. It may have been discarded.",
       "DRAFT_CHANGED": "Someone else changed this draft, so yours wasn't saved. Copy any text you want to keep, load the latest version and make your change again.",
-      "INVALID_STATE_TRANSITION": "This draft has moved on and can't be changed any more. Reload the page to see where it is."
+      "INVALID_STATE_TRANSITION": "This draft has moved on and can't be changed any more. Reload the page to see where it is.",
+      "INVALID_UPLOAD": "The design file is too large or can't be used. Choose another file."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "Your changes on this step haven't been saved and will be lost.",
+      "action": "Leave without saving"
+    },
+    "design": {
+      "title": "Design file",
+      "subtitle": "The page layout as one HTML file. Write each value with the field name from your template fields, like <code>{{example}}</code>.",
+      "empty": "No design yet.",
+      "choose": "Choose HTML file",
+      "chooseHint": "One .html file, up to 512 KB. Images and styles must be inside the file.",
+      "replace": "Replace file",
+      "download": "Download",
+      "notSaved": "not saved yet",
+      "replaceHint": "Replacing the file runs the checks again. The draft keeps your field connections.",
+      "fileErrors": {
+        "type": "Choose an .html file.",
+        "tooLarge": "The file is over 512 KB. Use smaller images in it and try again.",
+        "empty": "The file is empty.",
+        "unreadable": "The file couldn't be read. Save it with UTF-8 encoding and try again."
+      },
+      "checks": {
+        "title": "Design checks",
+        "running": "Checking the design…",
+        "problems_one": "{{count}} problem",
+        "problems_other": "{{count}} problems",
+        "unreadable": "The other checks run once the HTML is complete and well formed.",
+        "canSave": "You can save and carry on, but the draft can't go for approval until every check passes."
+      },
+      "rules": {
+        "NOT_WELL_FORMED": "The HTML is complete and well formed",
+        "SCRIPT": "No scripts",
+        "UNESCAPED_OUTPUT": "Every value is printed safely (th:text, never th:utext)",
+        "TEMPLATE_INCLUDE": "No other templates pulled in",
+        "UNSAFE_EXPRESSION": "Only plain field names in expressions",
+        "EXTERNAL_URL": "Nothing loaded from the internet",
+        "UNSAFE_DATA_URI": "Embedded images are safe types only"
+      },
+      "fields": {
+        "title": "Fields the design uses",
+        "body": "Each needs a match in the template fields (step 3). Names must match exactly, including capital letters.",
+        "none": "The design doesn't use any fields yet.",
+        "unreadable": "Shown once the HTML is complete and well formed."
+      }
     }
   }
 }

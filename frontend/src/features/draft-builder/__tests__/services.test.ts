@@ -5,8 +5,13 @@ vi.mock('@/api/axiosInstance', () => ({
 }));
 
 import axiosInstance from '@/api/axiosInstance';
-import { DRAFT_ENDPOINTS } from '@/constants/endPoints';
-import { discardDraftService, getDraftService, saveDraftService } from '../services';
+import { BUILDER_ENDPOINTS, DRAFT_ENDPOINTS } from '@/constants/endPoints';
+import {
+  checkHtmlService,
+  discardDraftService,
+  getDraftService,
+  saveDraftService,
+} from '../services';
 import { toSaveRequest } from '../utils';
 import { DRAFT, draftResponse } from './draftFixture';
 
@@ -32,5 +37,16 @@ describe('draft services', () => {
     vi.mocked(axiosInstance.delete).mockResolvedValueOnce({ data: { data: null } });
     await discardDraftService('draft-1');
     expect(axiosInstance.delete).toHaveBeenCalledWith(DRAFT_URL, undefined);
+  });
+
+  it('POSTs the HTML to be checked', async () => {
+    vi.mocked(axiosInstance.post).mockResolvedValueOnce({ data: { data: { pass: true } } });
+    const payload = { templateHtml: '<html></html>' };
+    await checkHtmlService(payload);
+    expect(axiosInstance.post).toHaveBeenCalledWith(
+      BUILDER_ENDPOINTS.CHECK_HTML,
+      payload,
+      undefined,
+    );
   });
 });
