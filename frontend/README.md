@@ -34,8 +34,8 @@ src/
 ├── app/          App.tsx (providers), globals.css (design tokens), HomePage
 ├── api/          axiosInstance, typed GET/POST/... helpers, queryClient
 ├── assets/       images, icons and fonts imported from code (see its README)
-├── components/   bfsi/ (PIIMaskedDisplay), common/ (FormInput, Image), ui/ (shadcn, added on demand)
-├── constants/    endPoints, routes, permissions, statusCodes, regex
+├── components/   bfsi/ (PIIMaskedDisplay), common/ (Button, Banner, Card, form fields, DataTable, Tabs, ConfirmModal...), templates/ (StageBadge, CheckList, FileCard, DocumentPreview), ui/ (shadcn, added on demand)
+├── constants/    endPoints, queryKeys, routes, permissions, templateStages, statusCodes, regex
 ├── features/     one folder per feature; login/ is the reference
 ├── i18n/         i18next setup, translations/en.json and hi.json
 ├── layouts/      PublicLayout, AppLayout (chrome only)
@@ -44,6 +44,7 @@ src/
 ├── shared/       ErrorBoundary, StatusPage
 ├── stores/       app-wide Zustand stores (session)
 ├── test-utils/   renderWithProviders, createWrapper
+├── types/        shapes shared by features (ApiResponse)
 ├── env.ts        VITE_* variables, checked at startup
 └── main.tsx
 ```
