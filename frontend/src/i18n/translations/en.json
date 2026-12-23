@@ -69,5 +69,29 @@
     "breadcrumbs": "Breadcrumbs",
     "cancel": "Cancel",
     "loading": "Loading…"
+  },
+  "nav": {
+    "label": "Main",
+    "dashboard": "Dashboard",
+    "roles": {
+      "MAKER": "Template author",
+      "CHECKER": "Reviewer",
+      "USER_ADMIN": "User admin"
+    }
+  },
+  "templates": {
+    "stages": {
+      "DRAFT": "Draft",
+      "IN_REVIEW": "In review",
+      "SENT_BACK": "Sent back",
+      "APPROVED": "Approved",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "stageBecomesVersion": "{{stage}} · becomes v{{version}}",
+    "checks": {
+      "passed": "Passed",
+      "failed": "Failed"
+    }
   }
 }

@@ -69,5 +69,29 @@
     "breadcrumbs": "[hi:TODO] Breadcrumbs",
     "cancel": "[hi:TODO] Cancel",
     "loading": "[hi:TODO] Loading…"
+  },
+  "nav": {
+    "label": "[hi:TODO] Main",
+    "dashboard": "[hi:TODO] Dashboard",
+    "roles": {
+      "MAKER": "[hi:TODO] Template author",
+      "CHECKER": "[hi:TODO] Reviewer",
+      "USER_ADMIN": "[hi:TODO] User admin"
+    }
+  },
+  "templates": {
+    "stages": {
+      "DRAFT": "[hi:TODO] Draft",
+      "IN_REVIEW": "[hi:TODO] In review",
+      "SENT_BACK": "[hi:TODO] Sent back",
+      "APPROVED": "[hi:TODO] Approved",
+      "ACTIVE": "[hi:TODO] Active",
+      "INACTIVE": "[hi:TODO] Inactive"
+    },
+    "stageBecomesVersion": "[hi:TODO] {{stage}} · becomes v{{version}}",
+    "checks": {
+      "passed": "[hi:TODO] Passed",
+      "failed": "[hi:TODO] Failed"
+    }
   }
 }
